@@ -6,7 +6,8 @@
 //   node scripts/capture_maplibre_block.js Z X0 Y0 NX NY OUT.png [options]
 //   node scripts/capture_maplibre_block.js --check-only [options]
 //
-// Options: --zoom-offset N (default -1)  --maplibre X.Y.Z  --timeout SEC (240)
+// Options: --zoom-offset N (default -1)  --variant a|b|c|d (default a)  --no-labels
+//          --lib v4 (previous unpkg maplibre-gl@4 build)  --timeout SEC (240)
 //          --allow-errors  --base URL  --hide id1,id2,...  (hide layers, for debugging;
 //          an id ending in * hides every layer whose id starts with it)
 //          --paint '{"layer-id":{"paint-prop":value,...},...}'  (override paint properties,
@@ -50,7 +51,9 @@ const boolFlag = name => {
 };
 // Parse every option before reading the positional arguments.
 const zoomOffset = Number(flag('--zoom-offset', -1));
-const mlVersion = flag('--maplibre', '');
+const variant = flag('--variant', 'a');
+const lib = flag('--lib', '');
+const noLabels = boolFlag('--no-labels');
 const base = flag('--base', 'http://127.0.0.1:8080');
 const timeoutSec = Number(flag('--timeout', 240));
 const hide = flag('--hide', '').split(',').filter(Boolean);
@@ -87,22 +90,15 @@ const executablePath = path.join(
            '--ignore-gpu-blocklist'],
   });
   const page = await browser.newPage();
-  if (mlVersion) {
-    // Test the preview against another MapLibre GL JS release without editing index.html.
-    await page.setRequestInterception(true);
-    page.on('request', r => {
-      const m = r.url().match(/^https:\/\/unpkg\.com\/maplibre-gl@[^/]+(\/dist\/.*)$/);
-      m ? r.continue({ url: `https://unpkg.com/maplibre-gl@${mlVersion}${m[1]}` }) : r.continue();
-    });
-  }
   await page.setViewport({ width: nx * 256, height: ny * 256, deviceScaleFactor: 1 });
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) console.error('console.' + m.type() + ':', m.text().slice(0, 300)); });
   page.on('pageerror', e => console.error('pageerror:', e.message));
   page.on('requestfailed', r => console.error('requestfailed:', r.url().slice(0, 120), r.failure()?.errorText));
   page.on('response', r => { if (r.status() >= 400) console.error('http', r.status(), r.url().slice(0, 120)); });
-  await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded' });
+  const query = new URLSearchParams({ variant, ...(noLabels ? { labels: '0' } : {}), ...(lib ? { lib } : {}) });
+  await page.goto(`${base}/index.html?${query}`, { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#info,.maplibregl-ctrl{display:none!important}' });
-  await page.waitForFunction('window.map || typeof map !== "undefined"', { timeout: 30000 });
+  await page.waitForFunction('Array.isArray(window.__maps)', { timeout: 60000 }); // not window.map: <div id="map"> is window.map until the page sets it
   // Layer/paint overrides need the style fully loaded, or setPaintProperty throws
   // for layers that do not exist yet.
   // index.html may stack several map canvases (QGIS group opacity, window.__maps); wait for all.

@@ -57,3 +57,8 @@ render/live-preview/
 # Downloaded reference media
 *.webm
 *.mp4
+
+# label-free project copy for the effect comparison (scripts/make_unlabelled_project.py)
+style/*.unlabelled.qgz
+# comparison render cache (scripts/build_compare_images.py)
+.cache/

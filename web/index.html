@@ -5,8 +5,6 @@
   <title>Straßenraumkarte — MapLibre vector port</title>
   <link rel="icon" href="data:," />
   <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" />
-  <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
   <style>
     body { margin: 0; padding: 0; }
     #map, .map-group { position: absolute; top: 0; bottom: 0; width: 100%; }
@@ -24,7 +22,55 @@
     Straßenraumkarte — verified MapLibre vector subset.<br>
     <span id="status">Loading style and vector tiles…</span>
   </div>
-  <script>
+  <script type="module">
+    // ?variant=a|b|c|d picks the style, the MapLibre build and an optional effects module
+    // (see docs/MAPLIBRE_EFFECTS_COMPARISON.md). ?labels=0 drops all text but keeps icons.
+    // ?lib=v4 loads the previous unpkg build (maplibre-gl@4) for before/after checks.
+    const VARIANTS = {
+      a: { style: 'style.json', lib: 'vendor/maplibre-gl/6.13.0/' },
+      b: { style: 'style.b.json', lib: 'vendor/maplibre-gl/6.13.0/' },
+      c: { style: 'style.c.json', lib: 'vendor/maplibre-gl/6.13.0/', module: './effects/index.js' },
+      d: { style: 'style.d.json', lib: 'vendor/maplibre-gl/6.13.0-srk/' },
+    };
+    const params = new URLSearchParams(location.search);
+    const variant = VARIANTS[params.get('variant') || 'a'];
+    if (!variant) throw new Error(`unknown variant ${params.get('variant')}`);
+    const labels = params.get('labels') !== '0';
+
+    async function loadMapLibre() {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      if (params.get('lib') === 'v4') {
+        css.href = 'https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css';
+        document.head.append(css);
+        await new Promise((resolve, reject) => {
+          const script = Object.assign(document.createElement('script'), { src: 'https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js' });
+          script.onload = resolve; script.onerror = reject;
+          document.head.append(script);
+        });
+        return window.maplibregl;
+      }
+      css.href = `${variant.lib}maplibre-gl.css`;
+      document.head.append(css);
+      // the bundle finds maplibre-gl-worker.mjs next to itself
+      return { ...(await import(`./${variant.lib}maplibre-gl.mjs`)) };
+    }
+
+    function withoutLabels(style) {
+      const layers = [];
+      for (const layer of style.layers) {
+        if (layer.type !== 'symbol' || !layer.layout?.['text-field']) { layers.push(layer); continue; }
+        if (!layer.layout['icon-image']) continue; // text-only layer
+        const { 'text-field': _, ...layout } = layer.layout;
+        layers.push({ ...layer, layout });
+      }
+      return { ...style, layers };
+    }
+
+    const maplibregl = await loadMapLibre();
+    window.maplibregl = maplibregl;
+    const effects = variant.module ? await import(variant.module) : null;
+
     // QGIS applies a layer's opacity to the *flattened* layer: overlapping tree crowns merge
     // and the whole layer is faded once. MapLibre has no group opacity, so layers marked with
     // metadata["strassenraumkarte:group-opacity"] are drawn at full opacity in their own
@@ -61,7 +107,12 @@
       return { ...style, sources, layers };
     }
 
-    fetch('style.json').then(r => r.json()).then(style => {
+    fetch(variant.style).then(r => r.json()).then(raw => {
+      const style = labels ? raw : withoutLabels(raw);
+      // MapLibre 5+ requires absolute sprite and glyph URLs; the style keeps them page-relative.
+      const absolute = url => url.startsWith('{') ? url : decodeURI(new URL(url, location.href).href);
+      if (typeof style.sprite === 'string') style.sprite = absolute(style.sprite);
+      if (style.glyphs) style.glyphs = absolute(style.glyphs);
       const parts = segments(style.layers);
       const maps = parts.map((part, index) => {
         let container = 'map';
@@ -84,7 +135,9 @@
           hash: index === 0,
           interactive: index === 0,
           attributionControl: index === 0 ? undefined : false,
-          preserveDrawingBuffer: true, // lets canvas.toDataURL() capture the WebGL buffer for screenshots
+          // lets canvas.toDataURL() capture the WebGL buffer for screenshots (v4 read it from the top level)
+          canvasContextAttributes: { preserveDrawingBuffer: true },
+          preserveDrawingBuffer: true,
         });
       });
       const map = maps[0];
@@ -97,6 +150,7 @@
       };
       map.on('move', sync);
       sync();
+      effects?.install(maps, maplibregl, style);
 
       let loaded = 0;
       for (const m of maps) {
