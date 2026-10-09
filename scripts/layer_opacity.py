@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import effect_tags
 import thin_lines
 
 LAYER_FACTOR_KEY = thin_lines.LAYER_FACTOR_KEY
@@ -57,13 +58,19 @@ def _base_id(layer: dict[str, Any]) -> str:
     return layer["id"].split("--stratum-")[0]
 
 
-def factor_for(layer: dict[str, Any]) -> float | None:
-    for match, _qgis_layer, factor in LAYER_OPACITY:
+def match_for(layer: dict[str, Any]) -> tuple[str, float] | None:
+    """(QGIS layer name, QGIS layer opacity) for a MapLibre layer, if it has one."""
+    for match, qgis_layer, factor in LAYER_OPACITY:
         if "source" in match and layer.get("source") == match["source"]:
-            return factor
+            return qgis_layer, factor
         if "id_prefix" in match and _base_id(layer).startswith(match["id_prefix"]):
-            return factor
+            return qgis_layer, factor
     return None
+
+
+def factor_for(layer: dict[str, Any]) -> float | None:
+    found = match_for(layer)
+    return found[1] if found else None
 
 
 def apply(layer: dict[str, Any]) -> dict[str, Any]:
@@ -84,6 +91,8 @@ def apply(layer: dict[str, Any]) -> dict[str, Any]:
     paint = layer.setdefault("paint", {})
     metadata = layer.setdefault("metadata", {})
     metadata[LAYER_FACTOR_KEY] = factor
+    # Multiplied into each feature: overlaps darken twice, where QGIS fades the flattened layer.
+    effect_tags.tag(layer, {f"{match_for(layer)[0]}|opacity": "approx"})
     base_key = thin_lines.BASE_OPACITY_KEY if layer["type"] == "line" else BASE_OPACITY_KEY
     current = paint.get(prop, 1)
     base = metadata.get(base_key, current if isinstance(current, (int, float)) else 1)

@@ -30,7 +30,9 @@ from typing import Any
 
 MERCATOR_SCALE = 1.6417  # Berlin; QGIS map units per ground metre
 PX_PER_M = ((14, 0.34385), (19, 11.0032))  # MapLibre zoom -> px per ground metre
-EFFECT_KEY = "strassenraumkarte:qgis-effect"
+from effect_tags import EFFECT_KEY
+
+GENERATED_KEY = "strassenraumkarte:effect-generated"
 
 
 def _metres(map_units: float) -> float:
@@ -94,7 +96,7 @@ def shadow_layer(effect: dict[str, Any], target: dict[str, Any]) -> dict[str, An
         "source-layer": source if "source" in effect else target.get("source-layer", source),
         "layout": {"line-join": "round"},
         "paint": paint,
-        "metadata": {EFFECT_KEY: effect["qgis"]},
+        "metadata": {EFFECT_KEY: dict(effect["qgis"]), GENERATED_KEY: True},
     }
     for key in ("filter", "minzoom", "maxzoom"):
         if key in target and "source" not in effect:
@@ -110,7 +112,7 @@ EFFECTS: tuple[dict[str, Any], ...] = (
     {
         # merged outlines of touching parts (web_building_outline.sql): no dots at shared walls
         "id": "building-shadow", "target": "building-fill", "kind": "drop_shadow", "source": "building_outline",
-        "qgis": "building_parts_dissolved_height dropShadow",
+        "qgis": {"building_parts_dissolved_height|*|0|dropShadow": "approx"},
         "color": "#232323", "opacity": 0.4, "blur": 2.0, "offset": 1.0, "bearing": 40,
     },
     # The same shadow where a taller part meets a lower one (web_building_height_steps.sql):
@@ -123,7 +125,7 @@ EFFECTS: tuple[dict[str, Any], ...] = (
     *(
         {"id": f"building-step-shadow{suffix}", "target": "building-fill", "kind": "cast_shadow",
          "source": "building_height_step",
-         "qgis": "building_parts_dissolved_height dropShadow (ordered by height)",
+         "qgis": {"building_parts_dissolved_height|*|0|dropShadow": "approx"},
          "color": "#232323", "opacity": opacity, "width_m": width_m, "blur_m": blur_m}
         for suffix, width_m, blur_m, opacity in (("", 0.567, 0.182, 0.0886), ("-soft", 1.705, 1.463, 0.0345))
     ),
@@ -133,17 +135,20 @@ EFFECTS: tuple[dict[str, Any], ...] = (
     # on z18 (forest 181 vs QGIS 183, scrub 193 vs 205) and in the fill's antialiased edge
     # pixel, so only the glows are ported; they alone account for most of the darker edge.
     {"id": "landuse-glow", "target": "landuse-fill", "kind": "outer_glow", "outside": True,
-     "qgis": "landuse forest/wood/trees/shrub/shrubbery/tundra outerGlow",
+     "qgis": {f"landuse|{c}|0|outerGlow": "approx" for c in ("forest", "wood", "trees", "shrub", "shrubbery", "tundra")},
      "filter": ["match", ["get", "class"], ["forest", "wood", "trees", "shrub", "shrubbery", "tundra"], True, False],
      "color": "#c8dbb6", "opacity": 1.0, "blur": 0.75, "spread": 0.75},
     {"id": "landuse-glow-scrub", "target": "landuse-scrub-fill", "kind": "outer_glow", "outside": True,
-     "qgis": "scrub (width shade) outerGlow",
+     "qgis": {"scrub (width shade)|scrub|0|outerGlow": "approx"},
      "color": "#c4d8af", "opacity": 1.0, "blur": 0.75, "spread": 0.75},
 )
 
 
 def apply(style: dict[str, Any]) -> None:
-    layers = [l for l in style["layers"] if EFFECT_KEY not in l.get("metadata", {})]
+    # Drop this pass's own layers from an earlier run; hand-written layers may carry effect tags too.
+    generated = {effect["id"] for effect in EFFECTS}
+    layers = [l for l in style["layers"]
+              if not (l.get("metadata", {}).get(GENERATED_KEY) or l["id"] in generated)]
     by_id = {l["id"]: l for l in layers}
     for effect in EFFECTS:
         target = by_id[effect["target"]]

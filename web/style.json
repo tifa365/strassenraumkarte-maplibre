@@ -722,7 +722,15 @@
         ]
       },
       "metadata": {
-        "strassenraumkarte:qgis-effect": "landuse forest/wood/trees/shrub/shrubbery/tundra outerGlow"
+        "strassenraumkarte:qgis-effect": {
+          "landuse|forest|0|outerGlow": "approx",
+          "landuse|wood|0|outerGlow": "approx",
+          "landuse|trees|0|outerGlow": "approx",
+          "landuse|shrub|0|outerGlow": "approx",
+          "landuse|shrubbery|0|outerGlow": "approx",
+          "landuse|tundra|0|outerGlow": "approx"
+        },
+        "strassenraumkarte:effect-generated": true
       },
       "filter": [
         "match",
@@ -828,7 +836,10 @@
         ]
       },
       "metadata": {
-        "strassenraumkarte:qgis-effect": "scrub (width shade) outerGlow"
+        "strassenraumkarte:qgis-effect": {
+          "scrub (width shade)|scrub|0|outerGlow": "approx"
+        },
+        "strassenraumkarte:effect-generated": true
       },
       "filter": [
         "==",
@@ -1284,6 +1295,11 @@
           ]
         ],
         "fill-opacity": 0.06
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -1375,6 +1391,11 @@
           ]
         ],
         "fill-opacity": 0.15
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -1472,6 +1493,11 @@
           ]
         ],
         "fill-opacity": 0.07
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -1562,6 +1588,11 @@
           ]
         ],
         "fill-opacity": 0.12
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -1592,6 +1623,11 @@
       "paint": {
         "fill-pattern": "texture-sand",
         "fill-opacity": 0.08
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -1615,6 +1651,11 @@
       "paint": {
         "fill-pattern": "texture-grass",
         "fill-opacity": 0.06
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -1677,6 +1718,11 @@
           ]
         ],
         "fill-opacity": 0.1
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "landuse surface|blend": "approx"
+        }
       }
     },
     {
@@ -3122,6 +3168,9 @@
         "strassenraumkarte:stratum": "low",
         "strassenraumkarte:qgis-layer-filter": "<= -2",
         "strassenraumkarte:qgis-layer-opacity": 0.4,
+        "strassenraumkarte:qgis-effect": {
+          "railway tie|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -4367,7 +4416,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -4982,7 +5034,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -5539,7 +5594,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -8970,7 +9028,11 @@
           false
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|concrete|0|sourceBlend": "approx",
+          "highway_area|concrete:plates|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -9105,7 +9167,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|paving_stones|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -9262,7 +9327,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -9419,7 +9487,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -9586,7 +9657,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -9651,7 +9725,10 @@
           "asphalt"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|asphalt|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -9725,7 +9802,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "<=",
@@ -9811,7 +9904,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade-2",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "<=",
@@ -10419,7 +10528,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -10478,7 +10590,10 @@
           "zebra_stripe"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -10607,7 +10722,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -10757,7 +10875,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -11131,6 +11252,9 @@
         "strassenraumkarte:stratum": "low",
         "strassenraumkarte:qgis-layer-filter": "<= -2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -11236,7 +11360,10 @@
           "symbol_name"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_node|opacity": "approx"
+        }
       }
     },
     {
@@ -11905,7 +12032,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -12484,7 +12614,10 @@
           "zigzag"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -13065,7 +13198,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -13662,7 +13798,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -14243,7 +14382,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -14824,7 +14966,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -15405,7 +15550,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -16034,7 +16182,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -16663,7 +16814,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -16813,7 +16967,10 @@
           false
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -16963,7 +17120,10 @@
           false
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -17149,7 +17309,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -17335,7 +17498,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -17521,7 +17687,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -17707,7 +17876,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -17733,6 +17905,9 @@
         "strassenraumkarte:stratum": "low",
         "strassenraumkarte:qgis-layer-filter": "<= -2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -17767,6 +17942,9 @@
         "strassenraumkarte:stratum": "low",
         "strassenraumkarte:qgis-layer-filter": "<= -2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -18142,6 +18320,9 @@
         "strassenraumkarte:stratum": "low",
         "strassenraumkarte:qgis-layer-filter": "<= -2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -27218,7 +27399,10 @@
           "grass"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -27287,7 +27471,10 @@
           false
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -27389,7 +27576,10 @@
           false
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -27513,7 +27703,10 @@
           false
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -27683,7 +27876,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -27797,7 +27993,10 @@
           "sett"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -27883,7 +28082,10 @@
           "woodchips"
         ],
         "strassenraumkarte:stratum": "low",
-        "strassenraumkarte:qgis-layer-filter": "<= -2"
+        "strassenraumkarte:qgis-layer-filter": "<= -2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -30457,6 +30659,9 @@
         "strassenraumkarte:stratum": "minus-1",
         "strassenraumkarte:qgis-layer-filter": "= -1",
         "strassenraumkarte:qgis-layer-opacity": 0.4,
+        "strassenraumkarte:qgis-effect": {
+          "railway tie|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -31702,7 +31907,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -32317,7 +32525,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -32874,7 +33085,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -36305,7 +36519,11 @@
           false
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|concrete|0|sourceBlend": "approx",
+          "highway_area|concrete:plates|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -36440,7 +36658,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|paving_stones|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -36597,7 +36818,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -36754,7 +36978,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -36921,7 +37148,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -36986,7 +37216,10 @@
           "asphalt"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|asphalt|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -37060,7 +37293,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -37146,7 +37395,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade-2",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -37754,7 +38019,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -37813,7 +38081,10 @@
           "zebra_stripe"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -37942,7 +38213,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -38092,7 +38366,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -38466,6 +38743,9 @@
         "strassenraumkarte:stratum": "minus-1",
         "strassenraumkarte:qgis-layer-filter": "= -1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -38571,7 +38851,10 @@
           "symbol_name"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_node|opacity": "approx"
+        }
       }
     },
     {
@@ -39240,7 +39523,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -39819,7 +40105,10 @@
           "zigzag"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -40400,7 +40689,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -40997,7 +41289,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -41578,7 +41873,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -42159,7 +42457,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -42740,7 +43041,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -43369,7 +43673,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -43998,7 +44305,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -44148,7 +44458,10 @@
           false
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -44298,7 +44611,10 @@
           false
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -44484,7 +44800,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -44670,7 +44989,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -44856,7 +45178,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -45042,7 +45367,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -45068,6 +45396,9 @@
         "strassenraumkarte:stratum": "minus-1",
         "strassenraumkarte:qgis-layer-filter": "= -1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -45102,6 +45433,9 @@
         "strassenraumkarte:stratum": "minus-1",
         "strassenraumkarte:qgis-layer-filter": "= -1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -45477,6 +45811,9 @@
         "strassenraumkarte:stratum": "minus-1",
         "strassenraumkarte:qgis-layer-filter": "= -1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -54553,7 +54890,10 @@
           "grass"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -54622,7 +54962,10 @@
           false
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -54724,7 +55067,10 @@
           false
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -54848,7 +55194,10 @@
           false
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -55018,7 +55367,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -55132,7 +55484,10 @@
           "sett"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -55218,7 +55573,10 @@
           "woodchips"
         ],
         "strassenraumkarte:stratum": "minus-1",
-        "strassenraumkarte:qgis-layer-filter": "= -1"
+        "strassenraumkarte:qgis-layer-filter": "= -1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -57792,6 +58150,9 @@
         "strassenraumkarte:stratum": "ground",
         "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
         "strassenraumkarte:qgis-layer-opacity": 0.4,
+        "strassenraumkarte:qgis-effect": {
+          "railway tie|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -59037,7 +59398,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -59652,7 +60016,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -60209,7 +60576,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -63640,7 +64010,11 @@
           false
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|concrete|0|sourceBlend": "approx",
+          "highway_area|concrete:plates|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -63775,7 +64149,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|paving_stones|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -63932,7 +64309,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -64089,7 +64469,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -64256,7 +64639,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -64321,7 +64707,10 @@
           "asphalt"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|asphalt|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -64395,7 +64784,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -64481,7 +64886,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade-2",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -65089,7 +65510,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -65148,7 +65572,10 @@
           "zebra_stripe"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -65277,7 +65704,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -65427,7 +65857,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -65801,6 +66234,9 @@
         "strassenraumkarte:stratum": "ground",
         "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -65906,7 +66342,10 @@
           "symbol_name"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_node|opacity": "approx"
+        }
       }
     },
     {
@@ -66575,7 +67014,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -67154,7 +67596,10 @@
           "zigzag"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -67735,7 +68180,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -68332,7 +68780,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -68913,7 +69364,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -69494,7 +69948,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -70075,7 +70532,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -70704,7 +71164,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -71333,7 +71796,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -71483,7 +71949,10 @@
           false
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -71633,7 +72102,10 @@
           false
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -71819,7 +72291,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -72005,7 +72480,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -72191,7 +72669,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -72377,7 +72858,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -72403,6 +72887,9 @@
         "strassenraumkarte:stratum": "ground",
         "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -72437,6 +72924,9 @@
         "strassenraumkarte:stratum": "ground",
         "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -72812,6 +73302,9 @@
         "strassenraumkarte:stratum": "ground",
         "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -81888,7 +82381,10 @@
           "grass"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -81957,7 +82453,10 @@
           false
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -82059,7 +82558,10 @@
           false
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -82183,7 +82685,10 @@
           false
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -82353,7 +82858,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -82467,7 +82975,10 @@
           "sett"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -82553,7 +83064,10 @@
           "woodchips"
         ],
         "strassenraumkarte:stratum": "ground",
-        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL"
+        "strassenraumkarte:qgis-layer-filter": "= 0 or NULL",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -85127,6 +85641,9 @@
         "strassenraumkarte:stratum": "plus-1",
         "strassenraumkarte:qgis-layer-filter": "= 1",
         "strassenraumkarte:qgis-layer-opacity": 0.4,
+        "strassenraumkarte:qgis-effect": {
+          "railway tie|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -86372,7 +86889,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -86987,7 +87507,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -87544,7 +88067,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -90975,7 +91501,11 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|concrete|0|sourceBlend": "approx",
+          "highway_area|concrete:plates|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -91110,7 +91640,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|paving_stones|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -91267,7 +91800,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -91424,7 +91960,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -91591,7 +92130,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -91656,7 +92198,10 @@
           "asphalt"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|asphalt|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -91730,7 +92275,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -91816,7 +92377,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade-2",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -92424,7 +93001,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -92483,7 +93063,10 @@
           "zebra_stripe"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -92612,7 +93195,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -92762,7 +93348,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -93136,6 +93725,9 @@
         "strassenraumkarte:stratum": "plus-1",
         "strassenraumkarte:qgis-layer-filter": "= 1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -93241,7 +93833,10 @@
           "symbol_name"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_node|opacity": "approx"
+        }
       }
     },
     {
@@ -93910,7 +94505,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -94489,7 +95087,10 @@
           "zigzag"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -95070,7 +95671,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -95667,7 +96271,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -96248,7 +96855,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -96829,7 +97439,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -97410,7 +98023,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -98039,7 +98655,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -98668,7 +99287,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -98818,7 +99440,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -98968,7 +99593,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -99154,7 +99782,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -99340,7 +99971,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -99526,7 +100160,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -99712,7 +100349,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -99738,6 +100378,9 @@
         "strassenraumkarte:stratum": "plus-1",
         "strassenraumkarte:qgis-layer-filter": "= 1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -99772,6 +100415,9 @@
         "strassenraumkarte:stratum": "plus-1",
         "strassenraumkarte:qgis-layer-filter": "= 1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -100147,6 +100793,9 @@
         "strassenraumkarte:stratum": "plus-1",
         "strassenraumkarte:qgis-layer-filter": "= 1",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -109223,7 +109872,10 @@
           "grass"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -109292,7 +109944,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -109394,7 +110049,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -109518,7 +110176,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -109688,7 +110349,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -109802,7 +110466,10 @@
           "sett"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -109888,7 +110555,10 @@
           "woodchips"
         ],
         "strassenraumkarte:stratum": "plus-1",
-        "strassenraumkarte:qgis-layer-filter": "= 1"
+        "strassenraumkarte:qgis-layer-filter": "= 1",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -112462,6 +113132,9 @@
         "strassenraumkarte:stratum": "plus-2",
         "strassenraumkarte:qgis-layer-filter": "= 2",
         "strassenraumkarte:qgis-layer-opacity": 0.4,
+        "strassenraumkarte:qgis-effect": {
+          "railway tie|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -113707,7 +114380,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -114322,7 +114998,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -114879,7 +115558,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -118310,7 +118992,11 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|concrete|0|sourceBlend": "approx",
+          "highway_area|concrete:plates|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -118445,7 +119131,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|paving_stones|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -118602,7 +119291,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -118759,7 +119451,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -118926,7 +119621,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -118991,7 +119689,10 @@
           "asphalt"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|asphalt|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -119065,7 +119766,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -119151,7 +119868,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade-2",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         "==",
@@ -119759,7 +120492,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -119818,7 +120554,10 @@
           "zebra_stripe"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -119947,7 +120686,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -120097,7 +120839,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -120471,6 +121216,9 @@
         "strassenraumkarte:stratum": "plus-2",
         "strassenraumkarte:qgis-layer-filter": "= 2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -120576,7 +121324,10 @@
           "symbol_name"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_node|opacity": "approx"
+        }
       }
     },
     {
@@ -121245,7 +121996,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -121824,7 +122578,10 @@
           "zigzag"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -122405,7 +123162,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -123002,7 +123762,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -123583,7 +124346,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -124164,7 +124930,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -124745,7 +125514,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -125374,7 +126146,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -126003,7 +126778,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -126153,7 +126931,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -126303,7 +127084,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -126489,7 +127273,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -126675,7 +127462,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -126861,7 +127651,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -127047,7 +127840,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -127073,6 +127869,9 @@
         "strassenraumkarte:stratum": "plus-2",
         "strassenraumkarte:qgis-layer-filter": "= 2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -127107,6 +127906,9 @@
         "strassenraumkarte:stratum": "plus-2",
         "strassenraumkarte:qgis-layer-filter": "= 2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -127482,6 +128284,9 @@
         "strassenraumkarte:stratum": "plus-2",
         "strassenraumkarte:qgis-layer-filter": "= 2",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -136558,7 +137363,10 @@
           "grass"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -136627,7 +137435,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -136729,7 +137540,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -136853,7 +137667,10 @@
           false
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -137023,7 +137840,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -137137,7 +137957,10 @@
           "sett"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -137223,7 +138046,10 @@
           "woodchips"
         ],
         "strassenraumkarte:stratum": "plus-2",
-        "strassenraumkarte:qgis-layer-filter": "= 2"
+        "strassenraumkarte:qgis-layer-filter": "= 2",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -139797,6 +140623,9 @@
         "strassenraumkarte:stratum": "high",
         "strassenraumkarte:qgis-layer-filter": ">= 3",
         "strassenraumkarte:qgis-layer-opacity": 0.4,
+        "strassenraumkarte:qgis-effect": {
+          "railway tie|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -141042,7 +141871,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -141657,7 +142489,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -142214,7 +143049,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "path (way, casing)|opacity": "approx"
+        }
       }
     },
     {
@@ -145645,7 +146483,11 @@
           false
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|concrete|0|sourceBlend": "approx",
+          "highway_area|concrete:plates|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -145780,7 +146622,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|paving_stones|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -145937,7 +146782,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -146094,7 +146942,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -146261,7 +147112,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|sett|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -146326,7 +147180,10 @@
           "asphalt"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "highway_area|asphalt|0|sourceBlend": "approx"
+        }
       }
     },
     {
@@ -146400,7 +147257,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         ">=",
@@ -146486,7 +147359,23 @@
         "strassenraumkarte:base-id": "highway-area-edge-shade-2",
         "strassenraumkarte:base-filter": null,
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "z14|renderer|innerShadow": "approx",
+          "z15|renderer|innerShadow": "approx",
+          "z16|renderer|innerShadow": "approx",
+          "z17|renderer|innerShadow": "approx",
+          "z18|renderer|innerShadow": "approx",
+          "z19|renderer|innerShadow": "approx",
+          "z20|renderer|innerShadow": "approx",
+          "z14|opacity": "approx",
+          "z15|opacity": "approx",
+          "z16|opacity": "approx",
+          "z17|opacity": "approx",
+          "z18|opacity": "approx",
+          "z19|opacity": "approx",
+          "z20|opacity": "approx"
+        }
       },
       "filter": [
         ">=",
@@ -147094,7 +147983,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -147153,7 +148045,10 @@
           "zebra_stripe"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -147282,7 +148177,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -147432,7 +148330,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        }
       }
     },
     {
@@ -147806,6 +148707,9 @@
         "strassenraumkarte:stratum": "high",
         "strassenraumkarte:qgis-layer-filter": ">= 3",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_polygon|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -147911,7 +148815,10 @@
           "symbol_name"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_node|opacity": "approx"
+        }
       }
     },
     {
@@ -148580,7 +149487,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -149159,7 +150069,10 @@
           "zigzag"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -149740,7 +150653,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -150337,7 +151253,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -150918,7 +151837,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -151499,7 +152421,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -152080,7 +153005,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -152709,7 +153637,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -153338,7 +154269,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -153488,7 +154422,10 @@
           false
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -153638,7 +154575,10 @@
           false
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -153824,7 +154764,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -154010,7 +154953,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -154196,7 +155142,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -154382,7 +155331,10 @@
           ]
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        }
       }
     },
     {
@@ -154408,6 +155360,9 @@
         "strassenraumkarte:stratum": "high",
         "strassenraumkarte:qgis-layer-filter": ">= 3",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "road_marking_way|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -154442,6 +155397,9 @@
         "strassenraumkarte:stratum": "high",
         "strassenraumkarte:qgis-layer-filter": ">= 3",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:opacity-base": 1
       },
       "filter": [
@@ -154817,6 +155775,9 @@
         "strassenraumkarte:stratum": "high",
         "strassenraumkarte:qgis-layer-filter": ">= 3",
         "strassenraumkarte:qgis-layer-opacity": 0.67,
+        "strassenraumkarte:qgis-effect": {
+          "separation|opacity": "approx"
+        },
         "strassenraumkarte:line-opacity-base": 1
       },
       "filter": [
@@ -163893,7 +164854,10 @@
           "grass"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -163962,7 +164926,10 @@
           false
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -164064,7 +165031,10 @@
           false
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -164188,7 +165158,10 @@
           false
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -164358,7 +165331,10 @@
           "paving_stones"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -164472,7 +165448,10 @@
           "sett"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -164558,7 +165537,10 @@
           "woodchips"
         ],
         "strassenraumkarte:stratum": "high",
-        "strassenraumkarte:qgis-layer-filter": ">= 3"
+        "strassenraumkarte:qgis-layer-filter": ">= 3",
+        "strassenraumkarte:qgis-effect": {
+          "pitch surface|blend": "approx"
+        }
       }
     },
     {
@@ -167060,7 +168042,10 @@
       },
       "metadata": {
         "strassenraumkarte:qgis-layer-opacity": 0.5,
-        "strassenraumkarte:opacity-base": 1
+        "strassenraumkarte:opacity-base": 1,
+        "strassenraumkarte:qgis-effect": {
+          "landscape_way|opacity": "approx"
+        }
       }
     },
     {
@@ -167774,7 +168759,10 @@
       },
       "metadata": {
         "strassenraumkarte:line-opacity-base": 1,
-        "strassenraumkarte:qgis-layer-opacity": 0.5
+        "strassenraumkarte:qgis-layer-opacity": 0.5,
+        "strassenraumkarte:qgis-effect": {
+          "landscape_way|opacity": "approx"
+        }
       }
     },
     {
@@ -168214,7 +169202,10 @@
       },
       "metadata": {
         "strassenraumkarte:qgis-layer-opacity": 0.5,
-        "strassenraumkarte:opacity-base": 1
+        "strassenraumkarte:opacity-base": 1,
+        "strassenraumkarte:qgis-effect": {
+          "pitch_markings|opacity": "approx"
+        }
       }
     },
     {
@@ -168285,7 +169276,10 @@
         "line-translate-anchor": "map"
       },
       "metadata": {
-        "strassenraumkarte:qgis-effect": "building_parts_dissolved_height dropShadow"
+        "strassenraumkarte:qgis-effect": {
+          "building_parts_dissolved_height|*|0|dropShadow": "approx"
+        },
+        "strassenraumkarte:effect-generated": true
       }
     },
     {
@@ -168368,7 +169362,10 @@
         ]
       },
       "metadata": {
-        "strassenraumkarte:qgis-effect": "building_parts_dissolved_height dropShadow (ordered by height)"
+        "strassenraumkarte:qgis-effect": {
+          "building_parts_dissolved_height|*|0|dropShadow": "approx"
+        },
+        "strassenraumkarte:effect-generated": true
       }
     },
     {
@@ -168441,7 +169438,10 @@
         ]
       },
       "metadata": {
-        "strassenraumkarte:qgis-effect": "building_parts_dissolved_height dropShadow (ordered by height)"
+        "strassenraumkarte:qgis-effect": {
+          "building_parts_dissolved_height|*|0|dropShadow": "approx"
+        },
+        "strassenraumkarte:effect-generated": true
       }
     },
     {
@@ -169597,6 +170597,11 @@
       },
       "paint": {
         "icon-opacity": 0.67
+      },
+      "metadata": {
+        "strassenraumkarte:qgis-effect": {
+          "parking cars|opacity": "approx"
+        }
       }
     },
     {
@@ -169955,7 +170960,10 @@
       },
       "metadata": {
         "strassenraumkarte:qgis-layer-opacity": 0.5,
-        "strassenraumkarte:line-opacity-base": 0.35
+        "strassenraumkarte:line-opacity-base": 0.35,
+        "strassenraumkarte:qgis-effect": {
+          "construction|opacity": "approx"
+        }
       }
     },
     {
@@ -170323,7 +171331,10 @@
       },
       "metadata": {
         "strassenraumkarte:qgis-layer-opacity": 0.5,
-        "strassenraumkarte:line-opacity-base": 0.65
+        "strassenraumkarte:line-opacity-base": 0.65,
+        "strassenraumkarte:qgis-effect": {
+          "construction|opacity": "approx"
+        }
       }
     },
     {
@@ -170570,7 +171581,10 @@
         ]
       },
       "metadata": {
-        "strassenraumkarte:group-opacity": 0.25
+        "strassenraumkarte:group-opacity": 0.25,
+        "strassenraumkarte:qgis-effect": {
+          "tree crown|opacity": "native"
+        }
       }
     },
     {
@@ -170666,7 +171680,10 @@
       },
       "metadata": {
         "strassenraumkarte:qgis-layer-opacity": 0.75,
-        "strassenraumkarte:opacity-base": 1
+        "strassenraumkarte:opacity-base": 1,
+        "strassenraumkarte:qgis-effect": {
+          "trunk|opacity": "approx"
+        }
       }
     },
     {

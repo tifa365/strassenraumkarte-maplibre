@@ -20,6 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import effect_tags
 import effects
 import layer_opacity
 import thin_lines
@@ -544,6 +545,7 @@ def build(style_path: Path) -> None:
     style["layers"] = remaining[:insert_at] + expanded + remaining[insert_at:]
     # QGIS paint effects (drop shadows ...) as blurred outline layers, see effects.py
     effects.apply(style)
+    effect_tags.apply_stock(style)
     for layer in style["layers"]:
         layer_opacity.apply(layer)
         thin_lines.compensate(layer)

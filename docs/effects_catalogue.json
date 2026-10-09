@@ -1,0 +1,1721 @@
+{
+ "project": "style/strassenraumkarte.qgz",
+ "entries": [
+  {
+   "layer": "barrier_way",
+   "table": "barrier_way",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {
+      "attribute": "barrier",
+      "value": "fence",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleLine",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.5,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 1.0,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "barrier_way|fence|0|dropShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E01",
+   "keys": [
+    "barrier_way|fence|0|dropShadow"
+   ]
+  },
+  {
+   "layer": "bridge_shade",
+   "table": "bridge_shade",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "dropShadow",
+     "blur": 5.0,
+     "blur_unit": "MapUnit",
+     "angle": 45.0,
+     "distance": 0.0,
+     "distance_unit": "MapUnit",
+     "color": "#000000",
+     "opacity": 0.33,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "bridge_shade|renderer|dropShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E02",
+   "keys": [
+    "bridge_shade|renderer|dropShadow"
+   ]
+  },
+  {
+   "layer": "building_parts_dissolved_height",
+   "table": "building_parts_dissolved_height",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {},
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#cacaca",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 40.0,
+       "distance": 1.0,
+       "distance_unit": "MapUnit",
+       "color": "#232323",
+       "opacity": 0.4,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "building_parts_dissolved_height|*|0|dropShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E03",
+   "keys": [
+    "building_parts_dissolved_height|*|0|dropShadow"
+   ]
+  },
+  {
+   "layer": "construction",
+   "table": "landuse",
+   "opacity": 0.5,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E04",
+   "opacity_key": "construction|opacity",
+   "keys": [
+    "construction|opacity"
+   ]
+  },
+  {
+   "layer": "dog park",
+   "table": "landuse",
+   "opacity": 0.75,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E05",
+   "opacity_key": "dog park|opacity",
+   "keys": [
+    "dog park|opacity"
+   ]
+  },
+  {
+   "layer": "feature_node (middleground)",
+   "table": "feature_node",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {
+      "rule": "manhole",
+      "filter": "\"class\" = 'manhole'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SvgMarker",
+     "fill": "#232323",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "sourceBlend",
+       "blend": "screen",
+       "opacity": 1.0,
+       "key": "feature_node (middleground)|manhole|0|sourceBlend"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E06",
+   "keys": [
+    "feature_node (middleground)|manhole|0|sourceBlend"
+   ]
+  },
+  {
+   "layer": "feature_polygon (background)",
+   "table": "feature_polygon",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {
+      "rule": "fountain",
+      "filter": "\"class\" = 'fountain'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#cac7ed",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerShadow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "angle": 135.0,
+       "distance": 0.0,
+       "distance_unit": "MapUnit",
+       "color": "#a396d9",
+       "opacity": 1.0,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "feature_polygon (background)|fountain|0|innerShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "mast",
+      "filter": "\"class\" = 'mast'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#80808080",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.5,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "feature_polygon (background)|mast|0|dropShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "pier",
+      "filter": "\"class\" = 'pier'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#dddddd",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.0,
+       "distance_unit": "MapUnit",
+       "color": "#232323",
+       "opacity": 0.2,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "feature_polygon (background)|pier|0|dropShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "shelter",
+      "filter": "\"class\" = 'shelter'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#dadada",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 1.0,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "feature_polygon (background)|shelter|0|dropShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E07",
+   "keys": [
+    "feature_polygon (background)|fountain|0|innerShadow",
+    "feature_polygon (background)|mast|0|dropShadow",
+    "feature_polygon (background)|pier|0|dropShadow",
+    "feature_polygon (background)|shelter|0|dropShadow"
+   ]
+  },
+  {
+   "layer": "feature_polygon (middleground)",
+   "table": "feature_polygon",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {
+      "rule": "chimney",
+      "filter": "\"class\" = 'chimney'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#50505080",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.5,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "feature_polygon (middleground)|chimney|0|dropShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "recycling",
+      "filter": "\"class\" = 'recycling' AND $area < 150",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#dadada",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 1.0,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "feature_polygon (middleground)|recycling|0|dropShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "toilets",
+      "filter": "\"class\" = 'toilets'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#cbcbcb",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 1.0,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "feature_polygon (middleground)|toilets|0|dropShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "waste_disposal",
+      "filter": "\"class\" = 'waste_disposal'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#dadada",
+     "draws_source": false,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 1.0,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 1,
+       "key": "feature_polygon (middleground)|waste_disposal|0|dropShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E08",
+   "keys": [
+    "feature_polygon (middleground)|chimney|0|dropShadow",
+    "feature_polygon (middleground)|recycling|0|dropShadow",
+    "feature_polygon (middleground)|toilets|0|dropShadow",
+    "feature_polygon (middleground)|waste_disposal|0|dropShadow"
+   ]
+  },
+  {
+   "layer": "feature_way (background)",
+   "table": "feature_way",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "dropShadow",
+     "blur": 1.0,
+     "blur_unit": "MM",
+     "angle": 45.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 0.2,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "feature_way (background)|renderer|dropShadow"
+    }
+   ],
+   "symbol_effects": [
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "pier",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleLine",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 2.0,
+       "blur_unit": "MM",
+       "angle": 45.0,
+       "distance": 0.0,
+       "distance_unit": "MM",
+       "color": "#000000",
+       "opacity": 0.33,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "feature_way (background)|pier|0|dropShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "renderer_draws_source": true,
+   "copies": 6,
+   "id": "E09",
+   "keys": [
+    "feature_way (background)|renderer|dropShadow",
+    "feature_way (background)|pier|0|dropShadow"
+   ]
+  },
+  {
+   "layer": "highway_area",
+   "table": "highway_area",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {
+      "rule": "concrete:plates",
+      "filter": "\"surface\" = 'concrete:plates'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "RasterFill",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "sourceBlend",
+       "blend": "multiply",
+       "opacity": 1.0,
+       "key": "highway_area|concrete:plates|0|sourceBlend"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "concrete",
+      "filter": "\"surface\" = 'concrete'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "RasterFill",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "sourceBlend",
+       "blend": "multiply",
+       "opacity": 1.0,
+       "key": "highway_area|concrete|0|sourceBlend"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "paving_stones",
+      "filter": "\"surface\" = 'paving_stones'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "RasterFill",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "sourceBlend",
+       "blend": "multiply",
+       "opacity": 1.0,
+       "key": "highway_area|paving_stones|0|sourceBlend"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "sett",
+      "filter": "\"surface\" = 'sett'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "RasterFill",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "sourceBlend",
+       "blend": "multiply",
+       "opacity": 1.0,
+       "key": "highway_area|sett|0|sourceBlend"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "rule": "asphalt",
+      "filter": "\"surface\" = 'asphalt'",
+      "scale": [
+       null,
+       null
+      ]
+     },
+     "symbol_layer": 0,
+     "class": "RasterFill",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "sourceBlend",
+       "blend": "multiply",
+       "opacity": 1.0,
+       "key": "highway_area|asphalt|0|sourceBlend"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E10",
+   "keys": [
+    "highway_area|concrete:plates|0|sourceBlend",
+    "highway_area|concrete|0|sourceBlend",
+    "highway_area|paving_stones|0|sourceBlend",
+    "highway_area|sett|0|sourceBlend",
+    "highway_area|asphalt|0|sourceBlend"
+   ]
+  },
+  {
+   "layer": "landscape_way",
+   "table": "landscape_way",
+   "opacity": 0.5,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E11",
+   "opacity_key": "landscape_way|opacity",
+   "keys": [
+    "landscape_way|opacity"
+   ]
+  },
+  {
+   "layer": "landuse",
+   "table": "landuse",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "forest",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#c4d8af",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.0,
+       "blur_unit": "MapUnit",
+       "angle": 40.0,
+       "distance": 0.4,
+       "distance_unit": "MapUnit",
+       "color": "#232323",
+       "opacity": 0.33,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|forest|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c8dbb6",
+       "key": "landuse|forest|0|outerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "glacier",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#e5e3ed",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerGlow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 2.0,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#ffffff",
+       "key": "landuse|glacier|0|innerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "reef",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#cac7ed",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerGlow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 2.0,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#cac7ed",
+       "key": "landuse|reef|0|innerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "shoal",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#e3e6c080",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerShadow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "angle": 135.0,
+       "distance": 0.0,
+       "distance_unit": "MapUnit",
+       "color": "#a396d9",
+       "opacity": 1.0,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|shoal|0|innerShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "shrub",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#c4d8af",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.25,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|shrub|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c8dbb6",
+       "key": "landuse|shrub|0|outerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "shrubbery",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#c4d8af",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.25,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|shrubbery|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c8dbb6",
+       "key": "landuse|shrubbery|0|outerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "swimming_pool",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#cac7ed",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerShadow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "angle": 135.0,
+       "distance": 0.0,
+       "distance_unit": "MapUnit",
+       "color": "#a396d9",
+       "opacity": 1.0,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|swimming_pool|0|innerShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "trees",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#c4d8af",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.0,
+       "blur_unit": "MapUnit",
+       "angle": 40.0,
+       "distance": 0.4,
+       "distance_unit": "MapUnit",
+       "color": "#232323",
+       "opacity": 0.33,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|trees|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c8dbb6",
+       "key": "landuse|trees|0|outerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "tundra",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#a8c399",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.25,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.1,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|tundra|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c8dbb6",
+       "key": "landuse|tundra|0|outerGlow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "wood",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#c4d8af",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.0,
+       "blur_unit": "MapUnit",
+       "angle": 40.0,
+       "distance": 0.4,
+       "distance_unit": "MapUnit",
+       "color": "#232323",
+       "opacity": 0.33,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "landuse|wood|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c8dbb6",
+       "key": "landuse|wood|0|outerGlow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E12",
+   "keys": [
+    "landuse|forest|0|dropShadow",
+    "landuse|forest|0|outerGlow",
+    "landuse|glacier|0|innerGlow",
+    "landuse|reef|0|innerGlow",
+    "landuse|shoal|0|innerShadow",
+    "landuse|shrub|0|dropShadow",
+    "landuse|shrub|0|outerGlow",
+    "landuse|shrubbery|0|dropShadow",
+    "landuse|shrubbery|0|outerGlow",
+    "landuse|swimming_pool|0|innerShadow",
+    "landuse|trees|0|dropShadow",
+    "landuse|trees|0|outerGlow",
+    "landuse|tundra|0|dropShadow",
+    "landuse|tundra|0|outerGlow",
+    "landuse|wood|0|dropShadow",
+    "landuse|wood|0|outerGlow"
+   ]
+  },
+  {
+   "layer": "landuse surface",
+   "table": "landuse",
+   "opacity": 1.0,
+   "blend": "multiply",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E13",
+   "blend_key": "landuse surface|blend",
+   "keys": [
+    "landuse surface|blend"
+   ]
+  },
+  {
+   "layer": "parking cars",
+   "table": null,
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "dropShadow",
+     "blur": 0.8,
+     "blur_unit": "MapUnit",
+     "angle": 40.0,
+     "distance": 0.5,
+     "distance_unit": "MapUnit",
+     "color": "#232323",
+     "opacity": 0.5,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "parking cars|renderer|dropShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": true,
+   "copies": 1,
+   "id": "E14",
+   "opacity_key": "parking cars|opacity",
+   "keys": [
+    "parking cars|opacity",
+    "parking cars|renderer|dropShadow"
+   ]
+  },
+  {
+   "layer": "path (way, casing)",
+   "table": "highway",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E15",
+   "opacity_key": "path (way, casing)|opacity",
+   "keys": [
+    "path (way, casing)|opacity"
+   ]
+  },
+  {
+   "layer": "pitch surface",
+   "table": "pitch",
+   "opacity": 1.0,
+   "blend": "multiply",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E16",
+   "blend_key": "pitch surface|blend",
+   "keys": [
+    "pitch surface|blend"
+   ]
+  },
+  {
+   "layer": "pitch_markings",
+   "table": "pitch_markings",
+   "opacity": 0.5,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 1,
+   "id": "E17",
+   "opacity_key": "pitch_markings|opacity",
+   "keys": [
+    "pitch_markings|opacity"
+   ]
+  },
+  {
+   "layer": "railway tie",
+   "table": "railway_way",
+   "opacity": 0.4,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E18",
+   "opacity_key": "railway tie|opacity",
+   "keys": [
+    "railway tie|opacity"
+   ]
+  },
+  {
+   "layer": "road_marking_node",
+   "table": "road_marking_node",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E19",
+   "opacity_key": "road_marking_node|opacity",
+   "keys": [
+    "road_marking_node|opacity"
+   ]
+  },
+  {
+   "layer": "road_marking_polygon",
+   "table": "road_marking_polygon",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E20",
+   "opacity_key": "road_marking_polygon|opacity",
+   "keys": [
+    "road_marking_polygon|opacity"
+   ]
+  },
+  {
+   "layer": "road_marking_way",
+   "table": "road_marking_way",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E21",
+   "opacity_key": "road_marking_way|opacity",
+   "keys": [
+    "road_marking_way|opacity"
+   ]
+  },
+  {
+   "layer": "sandpit",
+   "table": "playground_polygon",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 1.0,
+     "blur_unit": "MapUnit",
+     "angle": 135.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#000000",
+     "opacity": 0.2,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "sandpit|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": true,
+   "copies": 1,
+   "id": "E22",
+   "keys": [
+    "sandpit|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "scrub (width shade)",
+   "table": "landuse",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "dropShadow",
+     "blur": 2.0,
+     "blur_unit": "MapUnit",
+     "angle": 40.0,
+     "distance": 5.0,
+     "distance_unit": "MapUnit",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "scrub (width shade)|renderer|dropShadow"
+    }
+   ],
+   "symbol_effects": [
+    {
+     "selector": {
+      "attribute": "class",
+      "value": "scrub",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#c4d8af",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.0,
+       "blur_unit": "MapUnit",
+       "angle": 40.0,
+       "distance": 0.4,
+       "distance_unit": "MapUnit",
+       "color": "#232323",
+       "opacity": 0.33,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "scrub (width shade)|scrub|0|dropShadow"
+      },
+      {
+       "type": "outerGlow",
+       "blur": 0.75,
+       "blur_unit": "MapUnit",
+       "opacity": 1.0,
+       "blend": "normal",
+       "spread": 0.75,
+       "spread_unit": "MapUnit",
+       "draw_mode": 2,
+       "color": "#c4d8af",
+       "key": "scrub (width shade)|scrub|0|outerGlow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "renderer_draws_source": true,
+   "copies": 1,
+   "id": "E23",
+   "keys": [
+    "scrub (width shade)|renderer|dropShadow",
+    "scrub (width shade)|scrub|0|dropShadow",
+    "scrub (width shade)|scrub|0|outerGlow"
+   ]
+  },
+  {
+   "layer": "separation",
+   "table": "separation",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "copies": 6,
+   "id": "E24",
+   "opacity_key": "separation|opacity",
+   "keys": [
+    "separation|opacity"
+   ]
+  },
+  {
+   "layer": "tree crown",
+   "table": "tree",
+   "opacity": 0.25,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "dropShadow",
+     "blur": 2.5,
+     "blur_unit": "MapUnit",
+     "angle": -45.0,
+     "distance": 0.7,
+     "distance_unit": "MapUnit",
+     "color": "#000000",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "tree crown|renderer|dropShadow"
+    }
+   ],
+   "symbol_effects": [
+    {
+     "selector": {
+      "attribute": "natural",
+      "value": "tree",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "RasterMarker",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 3.0,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.4,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.4,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "tree crown|tree|0|dropShadow"
+      }
+     ]
+    },
+    {
+     "selector": {
+      "attribute": "natural",
+      "value": "shrub",
+      "render": "true"
+     },
+     "symbol_layer": 0,
+     "class": "RasterMarker",
+     "fill": null,
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "dropShadow",
+       "blur": 1.5,
+       "blur_unit": "MapUnit",
+       "angle": 45.0,
+       "distance": 0.4,
+       "distance_unit": "MapUnit",
+       "color": "#000000",
+       "opacity": 0.4,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "tree crown|shrub|0|dropShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [],
+   "renderer_draws_source": true,
+   "copies": 1,
+   "id": "E25",
+   "opacity_key": "tree crown|opacity",
+   "keys": [
+    "tree crown|opacity",
+    "tree crown|renderer|dropShadow",
+    "tree crown|tree|0|dropShadow",
+    "tree crown|shrub|0|dropShadow"
+   ]
+  },
+  {
+   "layer": "trunk",
+   "table": "tree",
+   "opacity": 0.75,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "dropShadow",
+     "blur": 2.5,
+     "blur_unit": "MapUnit",
+     "angle": -45.0,
+     "distance": 0.7,
+     "distance_unit": "MapUnit",
+     "color": "#000000",
+     "opacity": 0.07,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "trunk|renderer|dropShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": true,
+   "copies": 1,
+   "id": "E26",
+   "opacity_key": "trunk|opacity",
+   "keys": [
+    "trunk|opacity",
+    "trunk|renderer|dropShadow"
+   ]
+  },
+  {
+   "layer": "water body",
+   "table": "water_body_dissolved",
+   "opacity": 1.0,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [
+    {
+     "selector": {},
+     "symbol_layer": 0,
+     "class": "SimpleFill",
+     "fill": "#cac7ed",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerShadow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "angle": 135.0,
+       "distance": 0.0,
+       "distance_unit": "MapUnit",
+       "color": "#a396d9",
+       "opacity": 1.0,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "water body|*|0|innerShadow"
+      }
+     ]
+    },
+    {
+     "selector": {},
+     "symbol_layer": 2,
+     "class": "ShapeburstFill",
+     "fill": "#ffffff33",
+     "draws_source": true,
+     "effects": [
+      {
+       "type": "innerShadow",
+       "blur": 4.0,
+       "blur_unit": "MapUnit",
+       "angle": 135.0,
+       "distance": 0.0,
+       "distance_unit": "MapUnit",
+       "color": "#a396d9",
+       "opacity": 1.0,
+       "blend": "multiply",
+       "draw_mode": 2,
+       "key": "water body|*|2|innerShadow"
+      }
+     ]
+    }
+   ],
+   "shapeburst": [
+    {
+     "selector": {},
+     "symbol_layer": 2,
+     "class": "ShapeburstFill",
+     "fill": "#ffffff33",
+     "blur_radius": "10",
+     "max_distance": "3",
+     "distance_unit": "MapUnit",
+     "use_whole_shape": "0",
+     "ignore_rings": "0",
+     "color_type": "0",
+     "color": "#ffffff33",
+     "color2": "#ffffff00",
+     "key": "water body|*|2|shapeburst"
+    }
+   ],
+   "copies": 1,
+   "id": "E27",
+   "keys": [
+    "water body|*|0|innerShadow",
+    "water body|*|2|innerShadow",
+    "water body|*|2|shapeburst"
+   ]
+  },
+  {
+   "layer": "water body (depth effect)",
+   "table": "water_body_dissolved",
+   "opacity": 0.15,
+   "blend": "normal",
+   "renderer_effects": [],
+   "symbol_effects": [],
+   "shapeburst": [
+    {
+     "selector": {},
+     "symbol_layer": 0,
+     "class": "ShapeburstFill",
+     "fill": "#ededed00",
+     "blur_radius": "18",
+     "max_distance": "100",
+     "distance_unit": "MM",
+     "use_whole_shape": "1",
+     "ignore_rings": "0",
+     "color_type": "0",
+     "color": "#ededed00",
+     "color2": "#0000cd",
+     "key": "water body (depth effect)|*|0|shapeburst"
+    }
+   ],
+   "copies": 1,
+   "id": "E28",
+   "opacity_key": "water body (depth effect)|opacity",
+   "keys": [
+    "water body (depth effect)|opacity",
+    "water body (depth effect)|*|0|shapeburst"
+   ]
+  },
+  {
+   "layer": "z14",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 0.2,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z14|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E29",
+   "opacity_key": "z14|opacity",
+   "keys": [
+    "z14|opacity",
+    "z14|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "z15",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 0.29,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z15|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E30",
+   "opacity_key": "z15|opacity",
+   "keys": [
+    "z15|opacity",
+    "z15|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "z16",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 0.4,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z16|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E31",
+   "opacity_key": "z16|opacity",
+   "keys": [
+    "z16|opacity",
+    "z16|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "z17",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 0.57,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z17|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E32",
+   "opacity_key": "z17|opacity",
+   "keys": [
+    "z17|opacity",
+    "z17|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "z18",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 0.8,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z18|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E33",
+   "opacity_key": "z18|opacity",
+   "keys": [
+    "z18|opacity",
+    "z18|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "z19",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 1.13,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z19|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E34",
+   "opacity_key": "z19|opacity",
+   "keys": [
+    "z19|opacity",
+    "z19|renderer|innerShadow"
+   ]
+  },
+  {
+   "layer": "z20",
+   "table": "highway_area",
+   "opacity": 0.67,
+   "blend": "normal",
+   "renderer_effects": [
+    {
+     "type": "innerShadow",
+     "blur": 1.6,
+     "blur_unit": "MM",
+     "angle": 40.0,
+     "distance": 0.0,
+     "distance_unit": "MM",
+     "color": "#232323",
+     "opacity": 1.0,
+     "blend": "multiply",
+     "draw_mode": 2,
+     "key": "z20|renderer|innerShadow"
+    }
+   ],
+   "symbol_effects": [],
+   "shapeburst": [],
+   "renderer_draws_source": false,
+   "copies": 6,
+   "id": "E35",
+   "opacity_key": "z20|opacity",
+   "keys": [
+    "z20|opacity",
+    "z20|renderer|innerShadow"
+   ]
+  }
+ ],
+ "excluded_unchecked": [
+  "building_shade",
+  "roof shape",
+  "water_body (simple backup)"
+ ]
+}
