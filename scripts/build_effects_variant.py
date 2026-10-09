@@ -677,14 +677,130 @@ class BuilderD(Builder):
         meta["strassenraumkarte:variant"] = "d"
 
 
+# ---------------------------------------------------------------- variant C (custom layers)
+
+class BuilderC(Builder):
+    """Variant C: stock MapLibre 6.13 plus WebGL custom layers (web/effects/index.js).
+
+    Polygon effects are custom layers that triangulate their own copy of the source's features and
+    blur the silhouette on the GPU; layer opacity is native for fill/line layers; line, icon and
+    circle shadows and the Multiply textures use B's emulations.
+    """
+
+    def custom(self, key: str, base: str, extra_filter: Any = None, fidelity: str = "native",
+               effect: dict[str, Any] | None = None, blur_steps: list[list[float]] | None = None) -> None:
+        effect = effect or self.cat[key]
+        inner = effect["type"] in ("innerShadow", "innerGlow")
+        unit = effect.get("blur_unit", "MapUnit")
+        hexcolor = effect.get("color", "#000000")
+        rgb = [int(hexcolor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        for anchor in self.copies(base):
+            filters = [f for f in (anchor.get("filter"), extra_filter) if f is not None]
+            spec = {
+                "id": "fx-" + key.replace("|", "-").replace(" ", "_").replace("(", "").replace(")", "").replace("*", "all")
+                      + "@" + anchor["id"],
+                "anchor": anchor["id"], "where": "after" if inner else "before",
+                "source": anchor["source"], "sourceLayer": anchor.get("source-layer", anchor["source"]),
+                "filter": filters[0] if len(filters) == 1 else (["all", *filters] if filters else None),
+                "blur_m": _metres(effect.get("blur", 0)) if unit == "MapUnit" else 0,
+                "distance_m": _metres(effect.get("distance", 0)) if effect.get("distance_unit", "MapUnit") == "MapUnit" else 0,
+                "angle": effect.get("angle", 0), "color": rgb, "opacity": effect.get("opacity", 1), "inner": inner,
+                "blend": "normal" if effect["type"].endswith("Glow") else "multiply",
+                "spread_m": _metres(effect.get("spread", 0)) if effect["type"].endswith("Glow") else 0,
+                "keys": {key: fidelity},
+            }
+            if unit == "MM":
+                spec["blur_px"] = effect.get("blur", 0) * MM_PX
+            if blur_steps:
+                spec["blur_px_steps"] = blur_steps
+            for k in ("minzoom", "maxzoom"):
+                if k in anchor:
+                    spec[k] = anchor[k]
+            self.custom_specs.append(spec)
+
+    def variant_c(self) -> None:
+        self.custom_specs: list[dict[str, Any]] = []
+        c, cls = ["get", "class"], lambda v: ["==", ["get", "class"], v]
+        # today's polygon emulations make way for the custom layers
+        self.remove_layers("building-shadow", "building-step-shadow", "building-step-shadow-soft",
+                           "landuse-glow", "landuse-glow-scrub", "highway-area-edge-shade", "highway-area-edge-shade-2")
+        self.native_layer_opacity()
+        self.multiply_sprites()
+        # polygons: custom layers
+        self.custom("building_parts_dissolved_height|*|0|dropShadow", "building-fill", fidelity="approx")
+        for k in ("chimney", "toilets", "waste_disposal", "recycling"):
+            self.custom(f"feature_polygon (middleground)|{k}|0|dropShadow", "feature-polygon-middle-fill", cls(k))
+        for k in ("mast", "shelter", "pier"):
+            self.custom(f"feature_polygon (background)|{k}|0|dropShadow", "feature-polygon-background-fill", cls(k))
+        self.custom("feature_polygon (background)|fountain|0|innerShadow", "feature-polygon-background-fill", cls("fountain"))
+        for k in ("forest", "wood", "trees", "shrub", "shrubbery", "tundra"):
+            self.custom(f"landuse|{k}|0|dropShadow", "landuse-fill", cls(k))
+            self.custom(f"landuse|{k}|0|outerGlow", "landuse-fill", cls(k))
+        self.custom("landuse|glacier|0|innerGlow", "landuse-fill", cls("glacier"))
+        self.custom("landuse|swimming_pool|0|innerShadow", "landuse-fill", cls("swimming_pool"))
+        self.custom("scrub (width shade)|scrub|0|dropShadow", "landuse-scrub-fill")
+        self.custom("scrub (width shade)|scrub|0|outerGlow", "landuse-scrub-fill")
+        self.custom("sandpit|renderer|innerShadow", "playground-polygon-fill", ["==", ["get", "playground"], "sandpit"])
+        self.custom("bridge_shade|renderer|dropShadow", "bridge-shade-fill")
+        for anchor in self.copies("bridge-shade-fill"):  # QGIS draws only the shadow
+            anchor.setdefault("layout", {})["visibility"] = "none"
+        # carriageway inner shadow, blur stepping like QGIS's z14..z20 layers (mm -> px)
+        blur, keys = BuilderD.carriageway_blur(self)
+        steps = [[float("-inf") if i == 0 else blur[1 + 2 * i - 1], blur[2 + 2 * (i - 1)] if i else blur[2]]
+                 for i in range((len(blur) - 1) // 2)]
+        steps = [[0, blur[2]]] + [[blur[i], blur[i + 1]] for i in range(3, len(blur), 2)]
+        roads = ["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link",
+                 "residential", "unclassified", "road", "bus_bay", "turning_circle", "turning_loop"]
+        area = ["get", "area:highway"]
+        carriageway = ["any", ["match", area, roads, True, False],
+                       ["all", ["==", area, "parking"], ["match", c, roads, True, False]]]
+        z17 = {**self.cat["z17|renderer|innerShadow"], "opacity": 0.67}
+        before = len(self.custom_specs)
+        self.custom("z17|renderer|innerShadow", "highway-area-fill", carriageway, effect=z17, blur_steps=steps)
+        for spec in self.custom_specs[before:]:
+            spec["keys"] = keys
+        # water: white ShapeburstFill as an inner glow; depth gradient as B (fill + shore glow)
+        b = self.cat["water body|*|2|shapeburst"]
+        self.custom("water body|*|2|shapeburst", "water-fill", fidelity="approx",
+                    effect={"type": "innerGlow", "blur": float(b["max_distance"]), "blur_unit": "MapUnit",
+                            "color": "#ffffff", "opacity": 0.2})
+        d = self.cat["water body (depth effect)|*|0|shapeburst"]
+        fill = {"id": "fx-water-depth", "type": "fill", "paint": {"fill-color": "#0000cd", "fill-opacity": 0.15, "fill-antialias": False}}
+        self.for_copies("water-fill", "after", lambda w: {**fill, **self.source_of(w)},
+                        {"water body (depth effect)|*|0|shapeburst": "approx", "water body (depth effect)|opacity": "approx"})
+        self.custom("water body (depth effect)|*|0|shapeburst", "water-fill", fidelity="approx",
+                    effect={"type": "innerGlow", "blur": float(d["max_distance"]), "blur_unit": "MM",
+                            "color": "#cac7ed", "opacity": 0.15})
+        # lines, icons, circles: B's emulations (a custom layer would need its own line and icon renderer)
+        for base in ("feature-way-pier", "feature-way-lines", "feature-way-bus-platform"):
+            self.line_shadow("feature_way (background)|renderer|dropShadow", base)
+        self.icon_shadow("parking cars|renderer|dropShadow", "parking-cars", "shadow-b0.8",
+                         opacity=self.cat["parking cars|renderer|dropShadow"]["opacity"] * 0.67)
+        self.icon_shadow("tree crown|tree|0|dropShadow", "tree-crown", "shadow-b3", ["==", ["get", "natural"], "tree"])
+        self.icon_shadow("tree crown|shrub|0|dropShadow", "tree-crown", "shadow-b1.5", ["==", ["get", "natural"], "shrub"])
+        self.circle_shadow("trunk|renderer|dropShadow", "tree-trunk")
+        self.cannot["dog park|opacity"] = "the dog-park paw pattern itself is not ported (README: not ported)"
+        self.apply_inserts()
+        # the audit reads layer tags; custom layers are not style layers, so record their keys at the top level
+        self.style["sprite"] = [{"id": "default", "url": self.style["sprite"]}, {"id": "fx", "url": "sprite-fx"}] \
+            if isinstance(self.style["sprite"], str) else self.style["sprite"]
+        meta = self.style.setdefault("metadata", {})
+        meta["strassenraumkarte:custom-effects"] = self.custom_specs
+        meta[effect_tags.CANNOT_KEY] = self.cannot
+        meta["strassenraumkarte:variant"] = "c"
+
+    def remove_layers(self, *bases: str) -> None:
+        self.style["layers"] = [l for l in self.style["layers"] if effect_tags.base_id(l) not in bases]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("variant", choices=["b", "d"])
+    parser.add_argument("variant", choices=["b", "c", "d"])
     parser.add_argument("--style", type=Path, default=WEB / "style.json")
     parser.add_argument("--catalogue", type=Path, default=ROOT / "docs" / "effects_catalogue.json")
     args = parser.parse_args()
     style = json.loads(args.style.read_text())
-    builder = (BuilderD if args.variant == "d" else Builder)(style, Catalogue(args.catalogue))
+    builder = {"c": BuilderC, "d": BuilderD}.get(args.variant, Builder)(style, Catalogue(args.catalogue))
     getattr(builder, f"variant_{args.variant}")()
     out = WEB / f"style.{args.variant}.json"
     out.write_text(json.dumps(style, indent=2) + "\n")

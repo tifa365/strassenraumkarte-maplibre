@@ -48,6 +48,10 @@ def implemented(style: dict[str, Any]) -> tuple[dict[str, dict[str, list[str]]],
                 invalid.append(layer["id"])
                 continue
             by_key[key][fidelity].append(layer["id"])
+    # variant C: effects drawn by custom layers are listed in the style metadata, not as style layers
+    for spec in style.get("metadata", {}).get("strassenraumkarte:custom-effects", []):
+        for key, fidelity in spec.get("keys", {}).items():
+            by_key[key][fidelity].append(spec["id"])
     return by_key, invalid
 
 
