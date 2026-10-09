@@ -54,7 +54,8 @@ const zoomOffset = Number(flag('--zoom-offset', -1));
 const variant = flag('--variant', 'a');
 const lib = flag('--lib', '');
 const noLabels = boolFlag('--no-labels');
-const pageName = flag('--page', 'index.html'); // e.g. an older copy of the page for before/after checks
+const pageName = flag('--page', 'index.html');
+const skipEffects = flag('--skip', ''); // e.g. shapeburst: catalogue items the QGIS reference cannot draw // e.g. an older copy of the page for before/after checks
 const base = flag('--base', 'http://127.0.0.1:8080');
 const timeoutSec = Number(flag('--timeout', 240));
 const hide = flag('--hide', '').split(',').filter(Boolean);
@@ -96,7 +97,7 @@ const executablePath = path.join(
   page.on('pageerror', e => console.error('pageerror:', e.message));
   page.on('requestfailed', r => console.error('requestfailed:', r.url().slice(0, 120), r.failure()?.errorText));
   page.on('response', r => { if (r.status() >= 400) console.error('http', r.status(), r.url().slice(0, 120)); });
-  const query = new URLSearchParams({ variant, ...(noLabels ? { labels: '0' } : {}), ...(lib ? { lib } : {}) });
+  const query = new URLSearchParams({ variant, ...(noLabels ? { labels: '0' } : {}), ...(lib ? { lib } : {}), ...(skipEffects ? { skip: skipEffects } : {}) });
   await page.goto(`${base}/${pageName}?${query}`, { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: '#info,.maplibregl-ctrl{display:none!important}' });
   await page.waitForFunction('Array.isArray(window.__maps)', { timeout: 60000 }); // not window.map: <div id="map"> is window.map until the page sets it

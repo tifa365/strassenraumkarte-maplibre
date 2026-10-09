@@ -240,36 +240,48 @@
    ]
   },
   {
-   "id": "area-52.4401-13.5104",
+   "id": "area-52.4652-13.4280",
    "z": 17,
-   "x0": 70452,
-   "y0": 43032,
+   "x0": 70422,
+   "y0": 43017,
    "nx": 6,
    "ny": 3,
    "fixed": false,
    "items": [
+    "bridge shade",
     "building shadow",
     "carriageway shade",
+    "feature_polygon chimney",
+    "feature_polygon shelter",
     "feature_polygon waste_disposal",
     "fence shadow",
     "landscape_way",
     "landuse construction",
+    "landuse forest",
     "landuse scrub",
     "landuse surface (multiply)",
     "landuse trees",
+    "landuse wood",
+    "manhole (screen)",
     "parked cars",
     "pitch markings",
     "pitch surface (multiply)",
     "railway ties",
     "road asphalt",
     "road concrete",
+    "road concrete:plates",
     "road markings",
+    "road paving_stones",
     "road sett",
-    "tree crown"
+    "sandpit",
+    "separation",
+    "tree crown",
+    "water"
    ],
    "adds": [
     "landuse trees"
-   ]
+   ],
+   "note": "replaces area-52.4401-13.5104 (Treptow): QGIS 4.2.1 cannot render its effects there (QPainter engine == 0 on the large park/forest polygons)"
   },
   {
    "id": "area-52.4150-13.6588",

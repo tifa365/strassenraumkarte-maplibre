@@ -63,10 +63,12 @@ def main() -> None:
             continue
         reference = np.asarray(Image.open(COMPARE / images["qgis"]).convert("RGB")).astype(float)
         for source, path in images.items():
-            if source == "qgis":
+            if source == "qgis" or not (COMPARE / path).exists():
                 continue
             image = np.asarray(Image.open(COMPARE / path).convert("RGB")).astype(float)
             valid = np.any(np.abs(image - 237) > 3, axis=-1) if source == "original" else np.ones(image.shape[:2], bool)
+            if valid.sum() < 1000:  # e.g. the original tiles outside their extent: nothing to compare
+                continue
             result = score(reference, image, valid)
             per_source.setdefault(source, []).append(result)
             print(f"{block_id:28s} {source:10s} {result['dE']:6.2f} {result['dE 4x4']:7.2f} {result['<=2.3']:7.1%}")

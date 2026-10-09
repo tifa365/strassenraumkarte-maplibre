@@ -126,7 +126,10 @@ def capture(b: dict, variant: str, force: bool) -> Image.Image | None:
     if force or not out.exists():
         out.parent.mkdir(parents=True, exist_ok=True)
         command = ["node", str(ROOT / "scripts" / "capture_maplibre_block.js"), str(b["z"]), str(b["x0"]),
-                   str(b["y0"]), str(b["nx"]), str(b["ny"]), str(out), "--variant", variant, "--no-labels"]
+                   str(b["y0"]), str(b["nx"]), str(b["ny"]), str(out), "--variant", variant, "--no-labels",
+                   # QGIS 4.2.1 hangs on the water ShapeburstFills, so the reference renderer (xyz_tiles.py)
+                   # always disables them; leave their emulations out so like is compared with like
+                   "--skip", "shapeburst"]
         result = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
         if result.returncode:
             print(f"  capture {variant}/{b['block']} failed:\n{result.stdout[-600:]}{result.stderr[-600:]}", flush=True)
@@ -171,7 +174,10 @@ def main() -> None:
             entry["images"][source] = f"img/{name}"
             print(f"  {source}: {name}", flush=True)
     data["labels"] = LABELS
-    data["order"] = [b["block"] for b in blocks(areas, extra) if b["block"] in data["blocks"]]
+    # page order: every known block, in area order with its extra zooms (a partial run keeps the others)
+    default_extra = {spec.split(":")[0]: [int(z) for z in spec.split(":")[1].split(",")]
+                     for spec in parser.get_default("extra_zooms").split(";") if spec}
+    data["order"] = [b["block"] for b in blocks(areas, default_extra | extra) if b["block"] in data["blocks"]]
     data_path.write_text(json.dumps(data, indent=1) + "\n")
     print(f"wrote {data_path.relative_to(ROOT)}")
 

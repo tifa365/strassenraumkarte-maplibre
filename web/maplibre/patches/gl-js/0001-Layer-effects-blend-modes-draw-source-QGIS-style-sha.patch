@@ -1,33 +1,33 @@
-From 1c0e67a5cd0565029db368e0c30b9c893bfdfc01 Mon Sep 17 00:00:00 2001
+From b589f6e08ae3fadd49ba5588f39204c502da82bd Mon Sep 17 00:00:00 2001
 From: srk <srk@local>
 Date: Fri, 9 Oct 2026 20:49:43 +0200
 Subject: [PATCH] Layer effects: blend modes, draw-source, QGIS-style shadows
  and glows, layer groups, symbol/circle layer opacity
 
 ---
- src/render/painter.ts                       |  18 ++
+ src/render/painter.ts                       |  22 ++
  src/shaders/glsl/layer_blur.fragment.glsl   |  27 +++
  src/shaders/glsl/layer_effect.fragment.glsl |  30 +++
  src/shaders/shaders.ts                      |   6 +
- src/webgl/draw/draw_circle.ts               |  14 ++
- src/webgl/draw/draw_fill.ts                 |  11 +-
- src/webgl/draw/draw_layer_opacity.ts        | 236 +++++++++++++++++++-
- src/webgl/draw/draw_line.ts                 |   7 +-
- src/webgl/draw/draw_symbol.ts               |  14 ++
- src/webgl/program/layer_effect_program.ts   |  63 ++++++
+ src/webgl/draw/draw_circle.ts               |  15 ++
+ src/webgl/draw/draw_fill.ts                 |  12 +-
+ src/webgl/draw/draw_layer_opacity.ts        | 253 +++++++++++++++++++-
+ src/webgl/draw/draw_line.ts                 |   8 +-
+ src/webgl/draw/draw_symbol.ts               |  15 ++
+ src/webgl/program/layer_effect_program.ts   |  63 +++++
  src/webgl/program/program_uniforms.ts       |   5 +
- 11 files changed, 421 insertions(+), 10 deletions(-)
+ 11 files changed, 446 insertions(+), 10 deletions(-)
  create mode 100644 src/shaders/glsl/layer_blur.fragment.glsl
  create mode 100644 src/shaders/glsl/layer_effect.fragment.glsl
  create mode 100644 src/webgl/program/layer_effect_program.ts
 
 diff --git a/src/render/painter.ts b/src/render/painter.ts
-index 9306694..57ec1a8 100644
+index 9306694..c9d57f4 100644
 --- a/src/render/painter.ts
 +++ b/src/render/painter.ts
 @@ -1,4 +1,5 @@
  import {now} from '../util/time_control.ts';
-+import {beginLayerGroup, endLayerGroup, layerGroupOf, type PrepareDrawLayerOpacityResult} from '../webgl/draw/draw_layer_opacity.ts';
++import {beginLayerGroup, endLayerGroup, layerGroupOf, layerHasData, type PrepareDrawLayerOpacityResult} from '../webgl/draw/draw_layer_opacity.ts';
  import {mat4} from 'gl-matrix';
  import {EXTENT} from '../data/extent.ts';
  import {SegmentVector} from '../data/segment.ts';
@@ -52,14 +52,18 @@ index 9306694..57ec1a8 100644
          this._tileTextures = {};
          this._rttObjectRecyclePool = [];
          this._rttSharedFbo = null;
-@@ -358,9 +366,15 @@ export class Painter {
+@@ -358,9 +366,19 @@ export class Painter {
              // separate clipping masks
              const coords = (layer.type === 'symbol' ? coordsDescendingSymbol : coordsDescending)[layer.source];
  
 +            // strassenraumkarte layer groups: consecutive layers of one group share one offscreen image
 +            const group = layerGroupOf(layer);
 +            if (this.layerGroup && this.layerGroup.id !== group) endLayerGroup(this);
-+            if (group && !this.layerGroup) beginLayerGroup(this, layer, coordsAscending[layer.source]);
++            if (group) {
++                // a group member with nothing in view draws nothing: do not open a group for it
++                if (!layerHasData(tileManager, layer, coords)) continue;
++                if (!this.layerGroup) beginLayerGroup(this, layer, coordsAscending[layer.source]);
++            }
 +
              frameRenderContext.renderTileClippingMasks(layer, coordsAscending[layer.source]);
              this.renderLayer(this, tileManager, layer, coords, frameRenderContext);
@@ -68,7 +72,7 @@ index 9306694..57ec1a8 100644
  
          // Render atmosphere, only for Globe projection
          if (data.isRenderingGlobe) {
-@@ -591,6 +605,10 @@ export class Painter {
+@@ -591,6 +609,10 @@ export class Painter {
  
          this.layerOpacityFbo?.destroy();
          this.layerOpacityFbo = null;
@@ -180,16 +184,16 @@ index 3875b36..d9cf496 100644
      symbolIcon: prepare(symbolIconFrag, symbolIconVert),
      symbolSDF: prepare(symbolSDFFrag, symbolSDFVert),
 diff --git a/src/webgl/draw/draw_circle.ts b/src/webgl/draw/draw_circle.ts
-index 0d7f1da..9565701 100644
+index 0d7f1da..db24ee2 100644
 --- a/src/webgl/draw/draw_circle.ts
 +++ b/src/webgl/draw/draw_circle.ts
 @@ -1,4 +1,5 @@
  import {StencilMode} from '../stencil_mode.ts';
-+import {drawLayerComposite, layerEffectParams, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
++import {drawLayerComposite, layerEffectParams, layerHasData, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
  import {DepthMode} from '../depth_mode.ts';
  import {CullFaceMode} from '../cull_face_mode.ts';
  import {circleUniformValues} from '../program/circle_program.ts';
-@@ -38,6 +39,19 @@ type SegmentsTileRenderState = {
+@@ -38,6 +39,20 @@ type SegmentsTileRenderState = {
  
  export function drawCircles(painter: Painter, tileManager: TileManager, layer: CircleStyleLayer, coords: OverscaledTileID[], frameRenderContext: FrameRenderContext): void {
      if (frameRenderContext.currentPass !== 'translucent') return;
@@ -197,6 +201,7 @@ index 0d7f1da..9565701 100644
 +    if (effects.opacity === 0) return;
 +    if (needsLayerComposite(effects)) {
 +        // strassenraumkarte: draw the layer into the scratch framebuffer, then composite it with its effect
++        if (!layerHasData(tileManager, layer, coords)) return;
 +        const results = prepareDrawLayerOpacity(painter, layer, coords);
 +        drawCirclesDirect(painter, tileManager, layer, coords, frameRenderContext);
 +        drawLayerComposite(painter, effects, results, layer);
@@ -210,7 +215,7 @@ index 0d7f1da..9565701 100644
      const opacity = layer.paint.get('circle-opacity');
      const strokeWidth = layer.paint.get('circle-stroke-width');
 diff --git a/src/webgl/draw/draw_fill.ts b/src/webgl/draw/draw_fill.ts
-index 7530953..94f0d8e 100644
+index 7530953..497d226 100644
 --- a/src/webgl/draw/draw_fill.ts
 +++ b/src/webgl/draw/draw_fill.ts
 @@ -9,7 +9,7 @@ import {
@@ -218,11 +223,11 @@ index 7530953..94f0d8e 100644
  import {updatePatternPositionsInProgram} from '../../render/update_pattern_positions_in_program.ts';
  import {translatePosition} from '../../util/util.ts';
 -import {drawLayerOpacity, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
-+import {drawLayerComposite, layerEffectParams, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
++import {drawLayerComposite, layerEffectParams, layerHasData, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
  
  import type {FrameRenderContext} from '../../render/frame_render_context.ts';
  import type {ColorMode} from '../color_mode.ts';
-@@ -25,11 +25,16 @@ export function drawFill(painter: Painter, tileManager: TileManager, layer: Fill
+@@ -25,11 +25,17 @@ export function drawFill(painter: Painter, tileManager: TileManager, layer: Fill
      const layerOpacity = layer.paint.get('fill-layer-opacity');
      if (opacity.constantOr(1) === 0 || layerOpacity === 0) return;
  
@@ -230,6 +235,7 @@ index 7530953..94f0d8e 100644
 +    const effects = layerEffectParams(layer);
 +    if (needsLayerComposite(effects) || layer.paint.get('fill-layer-group')) {
          if (frameRenderContext.currentPass !== 'translucent') return;
++        if (!layerHasData(tileManager, layer, coords)) return;
 +        if (!needsLayerComposite(effects)) {  // a plain group member draws straight into the group's image
 +            drawFillAndOutline(painter, tileManager, layer, coords, frameRenderContext);
 +            return;
@@ -242,10 +248,10 @@ index 7530953..94f0d8e 100644
      }
  
 diff --git a/src/webgl/draw/draw_layer_opacity.ts b/src/webgl/draw/draw_layer_opacity.ts
-index 3a203fe..89b36f1 100644
+index 3a203fe..139e566 100644
 --- a/src/webgl/draw/draw_layer_opacity.ts
 +++ b/src/webgl/draw/draw_layer_opacity.ts
-@@ -2,16 +2,22 @@ import {DepthMode} from '../depth_mode.ts';
+@@ -2,16 +2,23 @@ import {DepthMode} from '../depth_mode.ts';
  import {StencilMode} from '../stencil_mode.ts';
  import {CullFaceMode} from '../cull_face_mode.ts';
  import {layerOpacityUniformValues} from '../program/layer_opacity_program.ts';
@@ -258,6 +264,7 @@ index 3a203fe..89b36f1 100644
  import type {FillStyleLayer} from '../../style/style_layer/fill_style_layer.ts';
  import type {OverscaledTileID} from '../../tile/tile_id.ts';
 +import type {Framebuffer} from '../framebuffer.ts';
++import type {TileManager} from '../../tile/tile_manager.ts';
 +import type {StyleLayer} from '../../style/style_layer.ts';
  
  export type PrepareDrawLayerOpacityResult = {
@@ -268,7 +275,7 @@ index 3a203fe..89b36f1 100644
  };
  
  /**
-@@ -19,13 +25,14 @@ export type PrepareDrawLayerOpacityResult = {
+@@ -19,13 +26,14 @@ export type PrepareDrawLayerOpacityResult = {
   * render the whole layer to a scratch FBO, then composite with `layerOpacity`.
   * Applies opacity uniformly to the layer instead of accumulating alpha across overlapping segments.
   */
@@ -285,7 +292,7 @@ index 3a203fe..89b36f1 100644
  
      context.viewport.set([0, 0, width, height]);
      context.clear({color: Color.transparent, depth: 1, stencil: 0});
-@@ -35,10 +42,67 @@ export function prepareDrawLayerOpacity(painter: Painter, layer: LineStyleLayer
+@@ -35,10 +43,80 @@ export function prepareDrawLayerOpacity(painter: Painter, layer: LineStyleLayer
  
      return {
          compositeTarget,
@@ -324,6 +331,19 @@ index 3a203fe..89b36f1 100644
 +    return fbo;
 +}
 +
++/**
++ * Whether any visible tile has data for the layer. Composited layers and groups cost several
++ * full-screen passes, so a layer with nothing in view (most stratum copies) must not pay them.
++ */
++export function layerHasData(tileManager: TileManager, layer: StyleLayer, coords: OverscaledTileID[]): boolean {
++    if (!tileManager) return false;
++    for (const coord of coords) {
++        const bucket = tileManager.getTile(coord)?.getBucket(layer);
++        if (bucket && !(bucket as any).isEmpty?.()) return true;
++    }
++    return false;
++}
++
 +/** The layer's group, '' for none. */
 +export function layerGroupOf(layer: StyleLayer): string {
 +    const name = `${layer.type}-layer-group`;
@@ -354,7 +374,7 @@ index 3a203fe..89b36f1 100644
  function bindLayerOpacity(painter: Painter, width: number, height: number): void {
      const gl = painter.context.gl;
  
-@@ -80,7 +144,7 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
+@@ -80,7 +158,7 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
      context.viewport.set(prepareDrawLayerOpacityResult.compositeViewport);
  
      context.activeTexture.set(gl.TEXTURE0);
@@ -363,7 +383,7 @@ index 3a203fe..89b36f1 100644
  
      painter.frameRenderContext.useProgram('layerOpacity').draw(context, gl.TRIANGLES,
          DepthMode.disabled, StencilMode.disabled, painter.frameRenderContext.colorModeForRenderPass(), CullFaceMode.disabled,
-@@ -90,3 +154,167 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
+@@ -90,3 +168,170 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
  
      painter.frameRenderContext.invalidateTileClippingMasks();
  }
@@ -483,7 +503,10 @@ index 3a203fe..89b36f1 100644
 +            const w = Math.max(1, Math.ceil(width * scale)), h = Math.max(1, Math.ceil(height * scale));
 +            const sigmaScaled = Math.min(sigma * scale, 16);
 +            const passes: Array<[Framebuffer, WebGLTexture, [number, number], number]> = [];
-+            const a = effectFbo(painter, 0, w, h), b = effectFbo(painter, 1, w, h);
++            // one fixed pair of targets per scale level: resizing a shared pair between layers with
++            // different blur levels reallocates textures several times a frame (GPU stalls)
++            const level = scale === 1 ? 0 : scale === 0.5 ? 1 : 2;
++            const a = effectFbo(painter, level * 2, w, h), b = effectFbo(painter, level * 2 + 1, w, h);
 +            passes.push([a, source, [1 / w, 0], 0]);
 +            passes.push([b, a.colorAttachment.get(), [0, 1 / h], 1]);
 +            for (const [fbo, input, direction, channel] of passes) {
@@ -532,7 +555,7 @@ index 3a203fe..89b36f1 100644
 +    painter.frameRenderContext.invalidateTileClippingMasks();
 +}
 diff --git a/src/webgl/draw/draw_line.ts b/src/webgl/draw/draw_line.ts
-index 4ddfee7..57d598a 100644
+index 4ddfee7..9a57086 100644
 --- a/src/webgl/draw/draw_line.ts
 +++ b/src/webgl/draw/draw_line.ts
 @@ -11,7 +11,7 @@ import {
@@ -540,17 +563,18 @@ index 4ddfee7..57d598a 100644
  import {renderColorRamp} from '../../util/color_ramp.ts';
  import {EXTENT} from '../../data/extent.ts';
 -import {drawLayerOpacity, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
-+import {drawLayerComposite, layerEffectParams, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
++import {drawLayerComposite, layerEffectParams, layerHasData, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
  
  import type {FrameRenderContext} from '../../render/frame_render_context.ts';
  import type {Painter} from '../../render/painter.ts';
-@@ -148,10 +148,11 @@ export function drawLine(painter: Painter, tileManager: TileManager, layer: Line
+@@ -148,10 +148,12 @@ export function drawLine(painter: Painter, tileManager: TileManager, layer: Line
      const layerOpacity = layer.paint.get('line-layer-opacity');
      if (opacity.constantOr(1) === 0 || width.constantOr(1) === 0 || layerOpacity === 0) return;
  
 -    if (layerOpacity < 1) {
 +    const effects = layerEffectParams(layer);
 +    if (needsLayerComposite(effects)) {
++        if (!layerHasData(tileManager, layer, coords)) return;
          const results = prepareDrawLayerOpacity(painter, layer, coords);
          drawLineTiles(painter, tileManager, layer, coords, frameRenderContext);
 -        drawLayerOpacity(painter, layerOpacity, results, layer);
@@ -559,18 +583,18 @@ index 4ddfee7..57d598a 100644
      }
  
 diff --git a/src/webgl/draw/draw_symbol.ts b/src/webgl/draw/draw_symbol.ts
-index 934e9f7..7208071 100644
+index 934e9f7..6d181be 100644
 --- a/src/webgl/draw/draw_symbol.ts
 +++ b/src/webgl/draw/draw_symbol.ts
 @@ -5,6 +5,7 @@ import {pixelsToTileUnits} from '../../source/pixels_to_tile_units.ts';
  import {type EvaluatedZoomSize, evaluateSizeForFeature, evaluateSizeForZoom} from '../../symbol/symbol_size.ts';
  import {mat4} from 'gl-matrix';
  import {StencilMode} from '../stencil_mode.ts';
-+import {drawLayerComposite, layerEffectParams, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
++import {drawLayerComposite, layerEffectParams, layerHasData, needsLayerComposite, prepareDrawLayerOpacity} from './draw_layer_opacity.ts';
  import {DepthMode} from '../depth_mode.ts';
  import {CullFaceMode} from '../cull_face_mode.ts';
  import {addDynamicAttributes} from '../../data/bucket/symbol_bucket.ts';
-@@ -60,6 +61,19 @@ const identityMat4 = mat4.identity(new Float32Array(16));
+@@ -60,6 +61,20 @@ const identityMat4 = mat4.identity(new Float32Array(16));
  
  export function drawSymbols(painter: Painter, tileManager: TileManager, layer: SymbolStyleLayer, coords: OverscaledTileID[], frameRenderContext: FrameRenderContext): void {
      if (frameRenderContext.currentPass !== 'translucent') return;
@@ -578,6 +602,7 @@ index 934e9f7..7208071 100644
 +    if (effects.opacity === 0) return;
 +    if (needsLayerComposite(effects)) {
 +        // strassenraumkarte: draw the layer into the scratch framebuffer, then composite it with its effect
++        if (!layerHasData(tileManager, layer, coords)) return;
 +        const results = prepareDrawLayerOpacity(painter, layer, coords);
 +        drawSymbolsDirect(painter, tileManager, layer, coords, frameRenderContext);
 +        drawLayerComposite(painter, effects, results, layer);

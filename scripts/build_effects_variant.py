@@ -42,6 +42,11 @@ KEEP_OPACITY = "strassenraumkarte:keep-opacity"  # index.html: do not force opac
 # Opacity factors tuned against QGIS pixels on top of the QGIS layer opacity (build_maplibre_strata.py):
 # leave these layers per-feature so the tuning keeps meaning.
 TUNED_OPACITY = {"landscape-ticks", "landscape-way-base"}
+# Exact (flattened) layer opacity costs an offscreen pass per layer (MapLibre's own fill-/line-layer-opacity
+# too): measured 4 -> ~50 ms per frame at z17 for the ~600 affected layers. Only where features overlap
+# does flattening change the picture - tree crowns, and cars and trunks with their shadows. Everything
+# else keeps the per-feature opacity of the stock style (tagged approx).
+FLATTENED_OPACITY = {"tree crown|opacity", "parking cars|opacity", "trunk|opacity"}
 
 
 # ---------------------------------------------------------------- catalogue and units
@@ -350,7 +355,7 @@ class Builder:
             factor = meta.get(thin_lines.LAYER_FACTOR_KEY)
             if factor is None or layer["type"] not in ("fill", "line") or effect_tags.base_id(layer) in TUNED_OPACITY:
                 continue
-            opacity_keys = [k for k in meta.get(effect_tags.EFFECT_KEY, {}) if k.endswith("|opacity")]
+            opacity_keys = [k for k in meta.get(effect_tags.EFFECT_KEY, {}) if k.endswith("|opacity") and k in FLATTENED_OPACITY]
             for key in opacity_keys:
                 groups[(key, meta.get("strassenraumkarte:stratum", ""))].append(layer)
         for (key, _stratum), layers in groups.items():
@@ -400,15 +405,13 @@ class Builder:
         glow = {"type": "innerGlow", "blur": float(b["max_distance"]), "blur_unit": b.get("distance_unit") or "MapUnit",
                 "spread": 0, "color": "#ffffff", "opacity": 0.2}
         self.for_copies("water-fill", "after", lambda w: self.ring_band("fx-water-shapeburst", w, glow, "inside"), {burst: "approx"})
-        # Depth effect: transparent at the shore to blue (#0000cd) 100 mm inland, layer opacity 0.15.
-        # A blue fill at the layer opacity, then the shore band in water colour to fade it out.
-        d = self.cat[depth]
-        width_mm = float(d["max_distance"])
-        depth_key = "water body (depth effect)|opacity"
-        fill = {"id": "fx-water-depth", "type": "fill", "paint": {"fill-color": "#0000cd", "fill-opacity": 0.15, "fill-antialias": False}}
-        self.for_copies("water-fill", "after", lambda w: {**fill, **self.source_of(w)}, {depth: "approx", depth_key: "approx"})
-        shore = {"type": "innerGlow", "blur": width_mm, "blur_unit": "MM", "spread": 0, "color": "#cac7ed", "opacity": 0.15}
-        self.for_copies("water-fill", "after", lambda w: self.ring_band("fx-water-depth-shore", w, shore, "inside"), {depth: "approx"})
+        # Depth effect (transparent at the shore to blue 100 mm, about 380 px, inland; layer opacity 0.15):
+        # stock MapLibre cannot clip a line band to its polygon, so a 380 px inner band spills across
+        # narrow rivers onto the buildings beside them. On Berlin's waters QGIS's ramp stays nearly
+        # transparent at these zooms; leave it out rather than draw it wrongly.
+        for key in ("water body (depth effect)|*|0|shapeburst", "water body (depth effect)|opacity"):
+            self.cannot[key] = ("stock MapLibre cannot clip a 100 mm (about 380 px) inner gradient to the polygon; "
+                                "it would spill across narrow waters (QGIS's ramp stays nearly transparent there)")
 
     def variant_b(self) -> None:
         c = ["get", "class"]
@@ -549,6 +552,48 @@ class BuilderD(Builder):
                     tags[group[0]] = "native" if contiguous else "approx"
         del by_id
 
+    def merge_effect_copies(self) -> None:
+        """Effect copies of the same layer with identical effect settings differ only in their class
+        filter (QGIS has one symbol per category): merge them into one copy with a combined filter,
+        so the renderer pays the offscreen passes once instead of once per class."""
+        def signature(layer: dict[str, Any]) -> str:
+            meta = layer.get("metadata", {})
+            return json.dumps([meta.get(EFFECT_OF), layer["type"], layer.get("source"), layer.get("paint"),
+                               layer.get("layout"), layer.get("minzoom"), layer.get("maxzoom")], sort_keys=True)
+        merged: list[dict[str, Any]] = []
+        run: list[dict[str, Any]] = []  # consecutive copies of one layer (one side of it)
+
+        def flush() -> None:
+            # within a run the copies are independent effects of the same layer: their order does not matter
+            by_signature: dict[str, dict[str, Any]] = {}
+            for layer in run:
+                key = signature(layer)
+                if key not in by_signature:
+                    by_signature[key] = layer
+                    merged.append(layer)
+                    continue
+                first = by_signature[key]
+                if first.get("filter") is not None and layer.get("filter") is not None:
+                    first["filter"] = ["any", first["filter"], layer["filter"]]
+                else:
+                    first.pop("filter", None)
+                effect_tags.tag(first, layer.get("metadata", {}).get(effect_tags.EFFECT_KEY, {}))
+                first["id"] = first["id"].split("+")[0] + "+merged"
+            run.clear()
+
+        for layer in self.style["layers"]:
+            of = layer.get("metadata", {}).get(EFFECT_OF)
+            if of is None or (run and run[0]["metadata"][EFFECT_OF] != of):
+                flush()
+            if of is None:
+                merged.append(layer)
+            else:
+                run.append(layer)
+        flush()
+        before = len(self.style["layers"])
+        self.style["layers"] = merged
+        self.merged_away = before - len(merged)
+
     def remove(self, *bases: str) -> None:
         self.style["layers"] = [l for l in self.style["layers"] if effect_tags.base_id(l) not in bases]
 
@@ -557,7 +602,7 @@ class BuilderD(Builder):
         groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
         for layer in self.style["layers"]:
             meta = layer.get("metadata", {})
-            for key in [k for k in meta.get(effect_tags.EFFECT_KEY, {}) if k.endswith("|opacity")]:
+            for key in [k for k in meta.get(effect_tags.EFFECT_KEY, {}) if k.endswith("|opacity") and k in FLATTENED_OPACITY]:
                 groups[(key, meta.get("strassenraumkarte:stratum", ""))].append(layer)
         for (key, _), layers in groups.items():
             fidelity = "native" if len(layers) == 1 else "approx"
@@ -671,6 +716,7 @@ class BuilderD(Builder):
         self.effect_copy("trunk|renderer|dropShadow", "tree-trunk")
         self.cannot["dog park|opacity"] = "the dog-park paw pattern itself is not ported (README: not ported)"
         self.apply_inserts()
+        self.merge_effect_copies()
         self.layer_groups()
         meta = self.style.setdefault("metadata", {})
         meta[effect_tags.CANNOT_KEY] = self.cannot

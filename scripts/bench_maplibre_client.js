@@ -9,6 +9,7 @@
 //   --runs N            repeats per measurement (default 3)
 //   --dpr N             deviceScaleFactor, 1 or 2 (default 1; 2 also loads the 16 MB @2x sprite)
 //   --gpu               use the Metal/ANGLE GPU path instead of SwiftShader software GL
+//   --variant a|b|c|d   effects variant (index.html?variant=..., default a)
 //   --width/--height    viewport in CSS px (default 1280x800)
 //   --base URL          web server (default http://127.0.0.1:8080)
 //
@@ -30,6 +31,7 @@ const args = process.argv.slice(2);
 const flag = (name, dflt) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
 const boolFlag = name => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const gpu = boolFlag('--gpu');
+const variant = flag('--variant', 'a');
 const base = flag('--base', 'http://127.0.0.1:8080');
 const runs = Number(flag('--runs', 3));
 const dpr = Number(flag('--dpr', 1));
@@ -114,7 +116,7 @@ async function coldLoad(browser) {
   const context = await browser.createBrowserContext();
   const { page, net, errors } = await newPage(browser, true, context);
   const t0 = Date.now();
-  await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto(`${base}/index.html?variant=${variant}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction('Array.isArray(window.__maps)', { timeout: 60000 });
   const tMap = Date.now() - t0;
   await page.waitForFunction('window.__maps.every(m => m.isStyleLoaded())', { timeout: 120000 });
@@ -134,7 +136,7 @@ async function coldLoad(browser) {
 async function viewportSweep(browser) {
   // One page; for each area x zoom: jump far away (frees view), then time jump -> idle with HTTP cache off.
   const { page, net, errors } = await newPage(browser, false);
-  await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto(`${base}/index.html?variant=${variant}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction('Array.isArray(window.__maps) && window.__maps.every(m => m.isStyleLoaded())', { timeout: 120000 });
   await settleTime(page, ['wait'], 240000);
   const out = [];
@@ -155,10 +157,44 @@ async function viewportSweep(browser) {
   return { rows: out, pageErrors: errors.length };
 }
 
+async function redrawCost(browser) {
+  // Frame cost without the vsync cap: synchronous redraw of every canvas + gl.finish(), per area at z15 and z17.
+  const { page } = await newPage(browser, true);
+  await page.goto(`${base}/index.html?variant=${variant}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.waitForFunction('Array.isArray(window.__maps) && window.__maps.every(m => m.isStyleLoaded())', { timeout: 120000 });
+  const out = {};
+  for (const name of areaNames) {
+    const [lon, lat] = centre(AREAS[name]);
+    for (const z of [15, 17]) {
+      await settleTime(page, ['jump', lon, lat, z], 240000);
+      const ms = await page.evaluate(() => {
+        const maps = window.__maps;
+        const gls = maps.map(m => m.painter?.context?.gl || m.getCanvas().getContext('webgl2'));
+        const times = [];
+        const count = {bindFramebuffer: 0, clear: 0};
+        const restore = gls.flatMap(gl => Object.keys(count).map(n => { const f = gl[n].bind(gl); gl[n] = (...a) => { count[n]++; return f(...a); }; return () => { gl[n] = f; }; }));
+        for (let i = 0; i < 25; i++) {
+          const t0 = performance.now();
+          for (let k = 0; k < maps.length; k++) { maps[k].redraw(); gls[k].finish(); }
+          times.push(performance.now() - t0);
+        }
+        restore.forEach(f => f());
+        times.sort((a, b) => a - b);
+        window.__redrawCounts = {all: times.map(Math.round).join(" "), perFrame: Object.fromEntries(Object.entries(count).map(([k, v]) => [k, Math.round(v / 25)])), center: map.getCenter(), zoom: map.getZoom()};
+        return times.slice(5);  // drop warm-up outliers at the fast end
+      });
+      out[`${name}-z${z}`] = r1(median(ms));
+      console.log(name, z, r1(median(ms)), JSON.stringify(await page.evaluate(() => window.__redrawCounts)));
+    }
+  }
+  await page.close();
+  return out;
+}
+
 async function motion(browser) {
   // Pan one viewport width at z17 and a z16<->z18 zoom sweep; record frame intervals via rAF.
   const { page } = await newPage(browser, true);
-  await page.goto(`${base}/index.html`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto(`${base}/index.html?variant=${variant}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction('Array.isArray(window.__maps) && window.__maps.every(m => m.isStyleLoaded())', { timeout: 120000 });
   const [lon, lat] = centre(AREAS.hermannplatz);
   const res = {};
@@ -191,7 +227,7 @@ async function motion(browser) {
   const glArgs = gpu ? ['--use-angle=metal', '--enable-gpu-rasterization', '--ignore-gpu-blocklist']
                      : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
   const browser = await puppeteer.launch({ executablePath, headless: true, protocolTimeout: 600000, args: glArgs });
-  const result = { when: new Date().toISOString(), viewport: [W, H], dpr, gl: gpu ? 'metal' : 'swiftshader', runs };
+  const result = { when: new Date().toISOString(), variant, viewport: [W, H], dpr, gl: gpu ? 'metal' : 'swiftshader', runs };
   const renderer = await (async () => {
     const p = await browser.newPage(); await p.goto('about:blank');
     const r = await p.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); const e = c && c.getExtension('WEBGL_debug_renderer_info'); return c ? (e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'webgl') : 'no webgl'; });
@@ -200,6 +236,15 @@ async function motion(browser) {
   result.renderer = renderer;
   console.log('renderer:', renderer);
 
+  // BENCH_ONLY=redraw measures the frame cost in a fresh browser, without the earlier phases
+  if (process.env.BENCH_ONLY === 'redraw') {
+    result.redrawMs = await redrawCost(browser);
+    await browser.close();
+    console.log('redraw cost (ms per full frame, median; CPU + GPU, no vsync):', JSON.stringify(result.redrawMs));
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
+    return;
+  }
   console.log('cold page loads...');
   result.coldLoads = [];
   for (let i = 0; i < runs; i++) result.coldLoads.push(await coldLoad(browser));
@@ -209,6 +254,9 @@ async function motion(browser) {
 
   console.log('motion...');
   result.motion = await motion(browser);
+
+  console.log('redraw cost...');
+  result.redrawMs = await redrawCost(browser);
   await browser.close();
 
   // Summary
@@ -227,6 +275,7 @@ async function motion(browser) {
     console.log(`  z${z}: first ${f(first, 'settleMs')} [${first.length ? r1(Math.max(...first.map(r => r.settleMs))) : '-'}] ms, ` +
       `${f(first, 'tileReqs')} tile reqs, ${first.length ? r1(median(first.map(r => r.tileBytes)) / 1024) : '-'} KiB | revisit ${f(again, 'settleMs')} ms`);
   }
+  console.log('\nredraw cost (ms per full frame, median; CPU + GPU, no vsync):', JSON.stringify(result.redrawMs));
   console.log('\nmotion:', JSON.stringify(result.motion, null, 1));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, JSON.stringify(result, null, 1));

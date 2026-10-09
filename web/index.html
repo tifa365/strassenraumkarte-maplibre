@@ -36,6 +36,10 @@
     const variant = VARIANTS[params.get('variant') || 'a'];
     if (!variant) throw new Error(`unknown variant ${params.get('variant')}`);
     const labels = params.get('labels') !== '0';
+    // ?skip=shapeburst leaves out every layer and custom effect implementing a matching QGIS
+    // catalogue item (strassenraumkarte:qgis-effect keys), e.g. what the QGIS reference cannot draw
+    const skip = (params.get('skip') || '').split(',').filter(Boolean);
+    const skipped = keys => skip.length && Object.keys(keys || {}).some(k => skip.some(t => k.includes(t)));
 
     async function loadMapLibre() {
       const css = document.createElement('link');
@@ -110,6 +114,11 @@
 
     fetch(variant.style).then(r => r.json()).then(raw => {
       const style = labels ? raw : withoutLabels(raw);
+      if (skip.length) {
+        style.layers = style.layers.filter(l => !skipped(l.metadata?.['strassenraumkarte:qgis-effect']));
+        const custom = style.metadata?.['strassenraumkarte:custom-effects'];
+        if (custom) style.metadata['strassenraumkarte:custom-effects'] = custom.filter(e => !skipped(e.keys));
+      }
       // MapLibre 5+ requires absolute sprite and glyph URLs; the style keeps them page-relative.
       const absolute = url => url.startsWith('{') ? url : decodeURI(new URL(url, location.href).href);
       if (typeof style.sprite === 'string') style.sprite = absolute(style.sprite);
