@@ -21,7 +21,7 @@ OSM_DATA_DIR="$DIR/osm"
 CALLER_PWD=$(pwd)
 
 # lua file for osm2pgsql import
-IMPORT_LUA="lua/osm_import.lua"
+IMPORT_LUA="$DIR/lua/osm_import.lua"
 
 # parameters
 # SQL tuning variables: processing/sql/params/params.sql (included by each script)
@@ -94,6 +94,12 @@ export CRS
 echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO] Start script for updating strassenraumkarte data..."
 echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO] Project CRS: EPSG:$CRS"
 
+# --refresh drops the whole public schema; without a new import the processing would run on an empty DB.
+if [[ "$DB_REFRESH" = "true" && "$DATA_SOURCE" = "false" ]]; then
+  echo "$(date +'%Y-%m-%d %H:%M:%S')  [ERROR] --refresh drops all tables and requires --data to re-import. Aborting before anything is dropped." >&2
+  exit 1
+fi
+
 if [[ "$DATA_EXTRACT" != "false" && "$DATA_SOURCE" = "false" ]]; then
   echo "$(date +'%Y-%m-%d %H:%M:%S')  [WARNING] Passed --bbox, but no --data. Skipping extract."
   DATA_EXTRACT="false"
@@ -143,7 +149,10 @@ if ! [ "$DATA_SOURCE" = "false" ]; then
   if ! [ "$DATA_EXTRACT" = "false" ]; then
     echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO] Create osm data extract..."
     EXTRACT_FILE="$OSM_DATA_DIR/extract_$OSM_FILENAME"
-    osmium extract -b $DATA_EXTRACT $OSM_FILE -o $EXTRACT_FILE -O -s smart
+    if ! osmium extract -b "$DATA_EXTRACT" "$OSM_FILE" -o "$EXTRACT_FILE" -O -s smart; then
+      echo "$(date +'%Y-%m-%d %H:%M:%S')  [ERROR] osmium extract failed. Aborting script." >&2
+      exit 1
+    fi
     IMPORT_FILE=$EXTRACT_FILE
   else
     IMPORT_FILE=$OSM_FILE
@@ -153,20 +162,26 @@ fi
 # if required, refresh database
 if [ "$DB_REFRESH" = "true" ]; then
   echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO] Refresh database..."
-  psql_base -d "$DB_NAME" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_sfcgal;"
+  psql_base -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_sfcgal;" \
+    || { echo "$(date +'%Y-%m-%d %H:%M:%S')  [ERROR] Database refresh failed (is postgis_sfcgal installed?). Aborting script." >&2; exit 1; }
 elif ! [[ -z "${IMPORT_FILE:-}" ]]; then
   # Ensure PostGIS is available before import (idempotent)
-  psql_base -d "$DB_NAME" -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_sfcgal;" >/dev/null
+  psql_base -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_sfcgal;" >/dev/null \
+    || { echo "$(date +'%Y-%m-%d %H:%M:%S')  [ERROR] Could not enable postgis/postgis_sfcgal. Aborting script." >&2; exit 1; }
 fi
 
 # import data if valid data source was provided
 if ! [[ -z "${IMPORT_FILE:-}" ]]; then
   echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO] Importing OSM Data (CRS EPSG:$CRS)..."
   # CRS is read by lua/osm_import.lua via os.getenv("CRS")
-  osm2pgsql -c -H "$DB_HOST" -P "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -O flex -S $IMPORT_LUA $IMPORT_FILE
+  if ! osm2pgsql -c -H "$DB_HOST" -P "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -O flex -S "$IMPORT_LUA" "$IMPORT_FILE"; then
+    echo "$(date +'%Y-%m-%d %H:%M:%S')  [ERROR] osm2pgsql import failed. Aborting script." >&2
+    exit 1
+  fi
 
   echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO]    - Snapshot import lanes (for segment splitting on re-runs)..."
-  psql_base -d "$DB_NAME" -c "DROP TABLE IF EXISTS lanes_import; CREATE TABLE lanes_import AS SELECT * FROM lanes;"
+  psql_base -d "$DB_NAME" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS lanes_import; CREATE TABLE lanes_import AS SELECT * FROM lanes;" \
+    || { echo "$(date +'%Y-%m-%d %H:%M:%S')  [ERROR] Could not snapshot lanes_import. Aborting script." >&2; exit 1; }
 fi
 
 # processing data (bunch of SQL processing steps for rendering and styling)

@@ -17,6 +17,13 @@ BEGIN
         WHERE table_schema = 'public'
           AND table_name = 'lanes_import'
     ) THEN
+        -- A snapshot taken from an already processed lanes table would silently split the wrong geometry.
+        IF EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'lanes' AND column_name = 'segment_id'
+        ) THEN
+            RAISE EXCEPTION 'lanes_import is missing but lanes is already processed; re-import with --data (and --refresh).';
+        END IF;
         CREATE TABLE lanes_import AS SELECT * FROM lanes;
     END IF;
 END $$;

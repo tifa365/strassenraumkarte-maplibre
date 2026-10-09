@@ -31,7 +31,10 @@
 --------------------------------------------------------------------------------------
 
 -- import lanes module
-local lanes_module = require("lua/lanes")
+-- Resolve lua/lanes.lua relative to this file so the import works from any working directory.
+local script_dir = (debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$")) or "lua"
+package.path = script_dir .. "/?.lua;" .. package.path
+local lanes_module = require("lanes")
 local get_lanes = lanes_module.get_lanes
 
 -- define project coordinate reference system

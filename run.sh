@@ -92,8 +92,9 @@ database_exists() {
   if echo "$err" | grep -Eqi 'does not exist|existiert nicht|Invalid catalog name'; then
     return 1
   fi
-  # Other errors: treat as "not usable" (caller will surface connection issues).
-  return 1
+  # Auth/connectivity failure: the database may well exist, so don't report it as missing (return 2).
+  DB_EXISTS_ERROR="$err"
+  return 2
 }
 
 check_tools() {
@@ -163,6 +164,17 @@ check_database() {
     return 1
   fi
   log INFO "PostGIS extension is enabled."
+
+  # building.sql needs SFCGAL (CG_MinkowskiSum); data_preparation.sh enables it, but it must be installed.
+  if psql_base -d "$DB_NAME" -Atc "SELECT 1 FROM pg_extension WHERE extname='postgis_sfcgal'" 2>/dev/null | grep -q 1; then
+    log INFO "postgis_sfcgal extension is enabled."
+  elif psql_base -d "$DB_NAME" -Atc "SELECT 1 FROM pg_available_extensions WHERE name='postgis_sfcgal'" 2>/dev/null | grep -q 1; then
+    log INFO "postgis_sfcgal is installed but not yet enabled (data_preparation.sh or --setup-db enables it)."
+  else
+    log ERROR "postgis_sfcgal is not available on this PostgreSQL server (required by building.sql)."
+    log ERROR "Install PostGIS with SFCGAL support (e.g. brew install postgis sfcgal)."
+    return 1
+  fi
   return 0
 }
 
@@ -182,15 +194,23 @@ setup_database() {
     exit 1
   fi
 
-  if database_exists; then
+  local exists_rc=0
+  database_exists || exists_rc=$?
+  if [[ "$exists_rc" -eq 0 ]]; then
     log INFO "Database '${DB_NAME}' already exists."
-  else
+  elif [[ "$exists_rc" -eq 1 ]]; then
     log INFO "Creating database '${DB_NAME}'..."
     psql_base -d postgres -c "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};"
+  else
+    log ERROR "Cannot connect to database '${DB_NAME}' (it may exist): ${DB_EXISTS_ERROR:-unknown error}"
+    log ERROR "Check ~/.pgpass / credentials; not attempting CREATE DATABASE."
+    exit 1
   fi
 
-  log INFO "Ensuring PostGIS extension..."
+  log INFO "Ensuring PostGIS extensions (postgis, postgis_sfcgal)..."
   psql_base -d "$DB_NAME" -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+  psql_base -d "$DB_NAME" -c "CREATE EXTENSION IF NOT EXISTS postgis_sfcgal;" \
+    || { log ERROR "postgis_sfcgal is required (building.sql uses CG_MinkowskiSum). Install PostGIS with SFCGAL support."; exit 1; }
   log INFO "Database setup completed."
 }
 
