@@ -1,0 +1,1283 @@
+From 8cac12c81dd788d92b8192c5be92c0c7bfdd5163 Mon Sep 17 00:00:00 2001
+From: srk <srk@local>
+Date: Fri, 9 Oct 2026 20:44:06 +0200
+Subject: [PATCH] Add strassenraumkarte layer-effect paint properties (blend,
+ draw-source, shadow-*, group, symbol/circle-layer-opacity)
+
+---
+ src/reference/v8.json | 1200 +++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 1106 insertions(+), 94 deletions(-)
+
+diff --git a/src/reference/v8.json b/src/reference/v8.json
+index 0803b82..3662ee5 100644
+--- a/src/reference/v8.json
++++ b/src/reference/v8.json
+@@ -6732,6 +6732,249 @@
+         ]
+       },
+       "property-type": "cross-faded-data-driven"
++    },
++    "fill-layer-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens: result = source x backdrop."
++        },
++        "screen": {
++          "doc": "Lightens: result = source + backdrop - source x backdrop."
++        }
++      },
++      "default": "normal",
++      "doc": "How the whole layer is composited onto what is below it (QGIS layer blend mode).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-draw-source": {
++      "type": "boolean",
++      "default": true,
++      "doc": "Whether the layer itself is drawn. False draws only its shadow or glow (QGIS effect draw mode \"effect only\").",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-mode": {
++      "type": "enum",
++      "values": {
++        "none": {
++          "doc": "No effect."
++        },
++        "drop": {
++          "doc": "Blurred, translated copy of the layer's alpha, drawn below it."
++        },
++        "inner": {
++          "doc": "Blurred, translated inverse alpha, drawn on top of the layer and masked by it."
++        },
++        "outer-glow": {
++          "doc": "Blurred, spread alpha drawn below the layer."
++        },
++        "inner-glow": {
++          "doc": "Blurred, spread inverse alpha drawn on top of the layer, masked by it."
++        }
++      },
++      "default": "none",
++      "doc": "A QGIS-style paint effect computed from the rendered layer (all features together).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-color": {
++      "type": "color",
++      "default": "#000000",
++      "transition": true,
++      "doc": "Colour of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-blur": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Blur radius (QGIS blur level); the Gaussian's sigma is half of it.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-spread": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Glow spread: the alpha is grown by this distance before blurring.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-translate": {
++      "type": "array",
++      "value": "number",
++      "length": 2,
++      "default": [
++        0,
++        0
++      ],
++      "units": "pixels",
++      "transition": true,
++      "doc": "Shadow offset [x, y], x east and y south, anchored to the map (it turns with the bearing).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-shadow-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens, as QGIS shadows do."
++        }
++      },
++      "default": "multiply",
++      "doc": "How the shadow or glow is composited.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-group": {
++      "type": "string",
++      "default": "",
++      "doc": "Consecutive layers with the same non-empty group are drawn into one offscreen image and composited once, with the first layer's `*-layer-group-opacity` (a QGIS layer drawn by several style layers). Each member keeps its own effects, blend and layer opacity inside the group.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "fill-layer-group-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the whole group, read from its first layer.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
+     }
+   },
+   "paint_fill-extrusion": {
+@@ -7407,76 +7650,319 @@
+         ]
+       },
+       "property-type": "color-ramp"
+-    }
+-  },
+-  "paint_circle": {
+-    "circle-radius": {
+-      "type": "number",
+-      "default": 5,
+-      "minimum": 0,
+-      "transition": true,
+-      "units": "pixels",
+-      "doc": "Circle radius.",
+-      "sdk-support": {
+-        "basic functionality": {
+-          "js": "0.10.0",
+-          "android": "2.0.1",
+-          "ios": "2.0.0"
++    },
++    "line-layer-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
+         },
+-        "data-driven styling": {
+-          "js": "0.18.0",
+-          "android": "5.0.0",
+-          "ios": "3.5.0"
++        "multiply": {
++          "doc": "Darkens: result = source x backdrop."
+         },
+-        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
+-          "js": "5.6.0",
+-          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
+-          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++        "screen": {
++          "doc": "Lightens: result = source + backdrop - source x backdrop."
++        }
++      },
++      "default": "normal",
++      "doc": "How the whole layer is composited onto what is below it (QGIS layer blend mode).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
+         }
+       },
+       "expression": {
+-        "interpolated": true,
++        "interpolated": false,
+         "parameters": [
+-          "zoom",
+-          "feature",
+-          "feature-state"
++          "zoom"
+         ]
+       },
+-      "property-type": "data-driven"
++      "property-type": "data-constant"
+     },
+-    "circle-color": {
+-      "type": "color",
+-      "default": "#000000",
+-      "doc": "The fill color of the circle.",
+-      "transition": true,
++    "line-layer-draw-source": {
++      "type": "boolean",
++      "default": true,
++      "doc": "Whether the layer itself is drawn. False draws only its shadow or glow (QGIS effect draw mode \"effect only\").",
+       "sdk-support": {
+         "basic functionality": {
+-          "js": "0.10.0",
+-          "android": "2.0.1",
+-          "ios": "2.0.0"
+-        },
+-        "data-driven styling": {
+-          "js": "0.18.0",
+-          "android": "5.0.0",
+-          "ios": "3.5.0"
+-        },
+-        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
+-          "js": "5.6.0",
+-          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
+-          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++          "js": "6.13.0-srk"
+         }
+       },
+       "expression": {
+-        "interpolated": true,
++        "interpolated": false,
+         "parameters": [
+-          "zoom",
+-          "feature",
+-          "feature-state"
++          "zoom"
+         ]
+       },
+-      "property-type": "data-driven"
++      "property-type": "data-constant"
+     },
+-    "circle-blur": {
++    "line-layer-shadow-mode": {
++      "type": "enum",
++      "values": {
++        "none": {
++          "doc": "No effect."
++        },
++        "drop": {
++          "doc": "Blurred, translated copy of the layer's alpha, drawn below it."
++        },
++        "inner": {
++          "doc": "Blurred, translated inverse alpha, drawn on top of the layer and masked by it."
++        },
++        "outer-glow": {
++          "doc": "Blurred, spread alpha drawn below the layer."
++        },
++        "inner-glow": {
++          "doc": "Blurred, spread inverse alpha drawn on top of the layer, masked by it."
++        }
++      },
++      "default": "none",
++      "doc": "A QGIS-style paint effect computed from the rendered layer (all features together).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-shadow-color": {
++      "type": "color",
++      "default": "#000000",
++      "transition": true,
++      "doc": "Colour of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-shadow-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-shadow-blur": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Blur radius (QGIS blur level); the Gaussian's sigma is half of it.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-shadow-spread": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Glow spread: the alpha is grown by this distance before blurring.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-shadow-translate": {
++      "type": "array",
++      "value": "number",
++      "length": 2,
++      "default": [
++        0,
++        0
++      ],
++      "units": "pixels",
++      "transition": true,
++      "doc": "Shadow offset [x, y], x east and y south, anchored to the map (it turns with the bearing).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-shadow-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens, as QGIS shadows do."
++        }
++      },
++      "default": "multiply",
++      "doc": "How the shadow or glow is composited.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-group": {
++      "type": "string",
++      "default": "",
++      "doc": "Consecutive layers with the same non-empty group are drawn into one offscreen image and composited once, with the first layer's `*-layer-group-opacity` (a QGIS layer drawn by several style layers). Each member keeps its own effects, blend and layer opacity inside the group.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "line-layer-group-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the whole group, read from its first layer.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    }
++  },
++  "paint_circle": {
++    "circle-radius": {
++      "type": "number",
++      "default": 5,
++      "minimum": 0,
++      "transition": true,
++      "units": "pixels",
++      "doc": "Circle radius.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "0.10.0",
++          "android": "2.0.1",
++          "ios": "2.0.0"
++        },
++        "data-driven styling": {
++          "js": "0.18.0",
++          "android": "5.0.0",
++          "ios": "3.5.0"
++        },
++        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
++          "js": "5.6.0",
++          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
++          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom",
++          "feature",
++          "feature-state"
++        ]
++      },
++      "property-type": "data-driven"
++    },
++    "circle-color": {
++      "type": "color",
++      "default": "#000000",
++      "doc": "The fill color of the circle.",
++      "transition": true,
++      "sdk-support": {
++        "basic functionality": {
++          "js": "0.10.0",
++          "android": "2.0.1",
++          "ios": "2.0.0"
++        },
++        "data-driven styling": {
++          "js": "0.18.0",
++          "android": "5.0.0",
++          "ios": "3.5.0"
++        },
++        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
++          "js": "5.6.0",
++          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
++          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom",
++          "feature",
++          "feature-state"
++        ]
++      },
++      "property-type": "data-driven"
++    },
++    "circle-blur": {
+       "type": "number",
+       "default": 0,
+       "doc": "Amount to blur the circle. 1 blurs the circle such that only the centerpoint is full opacity.",
+@@ -7706,71 +8192,334 @@
+       },
+       "property-type": "data-driven"
+     },
+-    "circle-stroke-color": {
+-      "type": "color",
+-      "default": "#000000",
+-      "doc": "The stroke color of the circle.",
+-      "transition": true,
++    "circle-stroke-color": {
++      "type": "color",
++      "default": "#000000",
++      "doc": "The stroke color of the circle.",
++      "transition": true,
++      "sdk-support": {
++        "basic functionality": {
++          "js": "0.29.0",
++          "android": "5.0.0",
++          "ios": "3.5.0"
++        },
++        "data-driven styling": {
++          "js": "0.29.0",
++          "android": "5.0.0",
++          "ios": "3.5.0"
++        },
++        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
++          "js": "5.6.0",
++          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
++          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom",
++          "feature",
++          "feature-state"
++        ]
++      },
++      "property-type": "data-driven"
++    },
++    "circle-stroke-opacity": {
++      "type": "number",
++      "doc": "The opacity of the circle's stroke.",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "sdk-support": {
++        "basic functionality": {
++          "js": "0.29.0",
++          "android": "5.0.0",
++          "ios": "3.5.0"
++        },
++        "data-driven styling": {
++          "js": "0.29.0",
++          "android": "5.0.0",
++          "ios": "3.5.0"
++        },
++        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
++          "js": "5.6.0",
++          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
++          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom",
++          "feature",
++          "feature-state"
++        ]
++      },
++      "property-type": "data-driven"
++    },
++    "circle-layer-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity applied to the layer as a whole, after it is drawn: overlapping features do not darken each other (as `fill-layer-opacity`).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens: result = source x backdrop."
++        },
++        "screen": {
++          "doc": "Lightens: result = source + backdrop - source x backdrop."
++        }
++      },
++      "default": "normal",
++      "doc": "How the whole layer is composited onto what is below it (QGIS layer blend mode).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-draw-source": {
++      "type": "boolean",
++      "default": true,
++      "doc": "Whether the layer itself is drawn. False draws only its shadow or glow (QGIS effect draw mode \"effect only\").",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-mode": {
++      "type": "enum",
++      "values": {
++        "none": {
++          "doc": "No effect."
++        },
++        "drop": {
++          "doc": "Blurred, translated copy of the layer's alpha, drawn below it."
++        },
++        "inner": {
++          "doc": "Blurred, translated inverse alpha, drawn on top of the layer and masked by it."
++        },
++        "outer-glow": {
++          "doc": "Blurred, spread alpha drawn below the layer."
++        },
++        "inner-glow": {
++          "doc": "Blurred, spread inverse alpha drawn on top of the layer, masked by it."
++        }
++      },
++      "default": "none",
++      "doc": "A QGIS-style paint effect computed from the rendered layer (all features together).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-color": {
++      "type": "color",
++      "default": "#000000",
++      "transition": true,
++      "doc": "Colour of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-blur": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Blur radius (QGIS blur level); the Gaussian's sigma is half of it.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-spread": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Glow spread: the alpha is grown by this distance before blurring.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-translate": {
++      "type": "array",
++      "value": "number",
++      "length": 2,
++      "default": [
++        0,
++        0
++      ],
++      "units": "pixels",
++      "transition": true,
++      "doc": "Shadow offset [x, y], x east and y south, anchored to the map (it turns with the bearing).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-shadow-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens, as QGIS shadows do."
++        }
++      },
++      "default": "multiply",
++      "doc": "How the shadow or glow is composited.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "circle-layer-group": {
++      "type": "string",
++      "default": "",
++      "doc": "Consecutive layers with the same non-empty group are drawn into one offscreen image and composited once, with the first layer's `*-layer-group-opacity` (a QGIS layer drawn by several style layers). Each member keeps its own effects, blend and layer opacity inside the group.",
+       "sdk-support": {
+         "basic functionality": {
+-          "js": "0.29.0",
+-          "android": "5.0.0",
+-          "ios": "3.5.0"
+-        },
+-        "data-driven styling": {
+-          "js": "0.29.0",
+-          "android": "5.0.0",
+-          "ios": "3.5.0"
+-        },
+-        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
+-          "js": "5.6.0",
+-          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
+-          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++          "js": "6.13.0-srk"
+         }
+       },
+       "expression": {
+-        "interpolated": true,
++        "interpolated": false,
+         "parameters": [
+-          "zoom",
+-          "feature",
+-          "feature-state"
++          "zoom"
+         ]
+       },
+-      "property-type": "data-driven"
++      "property-type": "data-constant"
+     },
+-    "circle-stroke-opacity": {
++    "circle-layer-group-opacity": {
+       "type": "number",
+-      "doc": "The opacity of the circle's stroke.",
+       "default": 1,
+       "minimum": 0,
+       "maximum": 1,
+       "transition": true,
++      "doc": "Opacity of the whole group, read from its first layer.",
+       "sdk-support": {
+         "basic functionality": {
+-          "js": "0.29.0",
+-          "android": "5.0.0",
+-          "ios": "3.5.0"
+-        },
+-        "data-driven styling": {
+-          "js": "0.29.0",
+-          "android": "5.0.0",
+-          "ios": "3.5.0"
+-        },
+-        "[`global-state`](https://maplibre.org/maplibre-style-spec/expressions/#global-state) expression": {
+-          "js": "5.6.0",
+-          "android": "https://github.com/maplibre/maplibre-native/issues/3302",
+-          "ios": "https://github.com/maplibre/maplibre-native/issues/3302"
++          "js": "6.13.0-srk"
+         }
+       },
+       "expression": {
+         "interpolated": true,
+         "parameters": [
+-          "zoom",
+-          "feature",
+-          "feature-state"
++          "zoom"
+         ]
+       },
+-      "property-type": "data-driven"
++      "property-type": "data-constant"
+     }
+   },
+   "paint_heatmap": {
+@@ -8444,6 +9193,269 @@
+         ]
+       },
+       "property-type": "data-constant"
++    },
++    "symbol-layer-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity applied to the layer as a whole, after it is drawn: overlapping features do not darken each other (as `fill-layer-opacity`).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens: result = source x backdrop."
++        },
++        "screen": {
++          "doc": "Lightens: result = source + backdrop - source x backdrop."
++        }
++      },
++      "default": "normal",
++      "doc": "How the whole layer is composited onto what is below it (QGIS layer blend mode).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-draw-source": {
++      "type": "boolean",
++      "default": true,
++      "doc": "Whether the layer itself is drawn. False draws only its shadow or glow (QGIS effect draw mode \"effect only\").",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-mode": {
++      "type": "enum",
++      "values": {
++        "none": {
++          "doc": "No effect."
++        },
++        "drop": {
++          "doc": "Blurred, translated copy of the layer's alpha, drawn below it."
++        },
++        "inner": {
++          "doc": "Blurred, translated inverse alpha, drawn on top of the layer and masked by it."
++        },
++        "outer-glow": {
++          "doc": "Blurred, spread alpha drawn below the layer."
++        },
++        "inner-glow": {
++          "doc": "Blurred, spread inverse alpha drawn on top of the layer, masked by it."
++        }
++      },
++      "default": "none",
++      "doc": "A QGIS-style paint effect computed from the rendered layer (all features together).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-color": {
++      "type": "color",
++      "default": "#000000",
++      "transition": true,
++      "doc": "Colour of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the shadow or glow.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-blur": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Blur radius (QGIS blur level); the Gaussian's sigma is half of it.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-spread": {
++      "type": "number",
++      "default": 0,
++      "minimum": 0,
++      "units": "pixels",
++      "transition": true,
++      "doc": "Glow spread: the alpha is grown by this distance before blurring.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-translate": {
++      "type": "array",
++      "value": "number",
++      "length": 2,
++      "default": [
++        0,
++        0
++      ],
++      "units": "pixels",
++      "transition": true,
++      "doc": "Shadow offset [x, y], x east and y south, anchored to the map (it turns with the bearing).",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-shadow-blend": {
++      "type": "enum",
++      "values": {
++        "normal": {
++          "doc": "Source over."
++        },
++        "multiply": {
++          "doc": "Darkens, as QGIS shadows do."
++        }
++      },
++      "default": "multiply",
++      "doc": "How the shadow or glow is composited.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-group": {
++      "type": "string",
++      "default": "",
++      "doc": "Consecutive layers with the same non-empty group are drawn into one offscreen image and composited once, with the first layer's `*-layer-group-opacity` (a QGIS layer drawn by several style layers). Each member keeps its own effects, blend and layer opacity inside the group.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": false,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
++    },
++    "symbol-layer-group-opacity": {
++      "type": "number",
++      "default": 1,
++      "minimum": 0,
++      "maximum": 1,
++      "transition": true,
++      "doc": "Opacity of the whole group, read from its first layer.",
++      "sdk-support": {
++        "basic functionality": {
++          "js": "6.13.0-srk"
++        }
++      },
++      "expression": {
++        "interpolated": true,
++        "parameters": [
++          "zoom"
++        ]
++      },
++      "property-type": "data-constant"
+     }
+   },
+   "paint_raster": {

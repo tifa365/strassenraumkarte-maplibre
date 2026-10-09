@@ -42,7 +42,7 @@
       css.rel = 'stylesheet';
       if (params.get('lib') === 'v4') {
         css.href = 'https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css';
-        document.head.append(css);
+        document.head.prepend(css); // before the page <style>: .map-group must override .maplibregl-map
         await new Promise((resolve, reject) => {
           const script = Object.assign(document.createElement('script'), { src: 'https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js' });
           script.onload = resolve; script.onerror = reject;
@@ -51,7 +51,7 @@
         return window.maplibregl;
       }
       css.href = `${variant.lib}maplibre-gl.css`;
-      document.head.append(css);
+      document.head.prepend(css); // before the page <style>: .map-group must override .maplibregl-map
       // the bundle finds maplibre-gl-worker.mjs next to itself
       return { ...(await import(`./${variant.lib}maplibre-gl.mjs`)) };
     }
@@ -100,7 +100,8 @@
       const used = new Set(segment.layers.map(l => l.source).filter(Boolean));
       const sources = Object.fromEntries(Object.entries(style.sources).filter(([id]) => used.has(id)));
       const layers = segment.layers.map(l => {
-        if (segment.group === null) return l;
+        // effect layers inside a group (e.g. crown shadows) keep their own opacity
+        if (segment.group === null || l.metadata?.['strassenraumkarte:keep-opacity']) return l;
         const prop = OPACITY_PROPS[l.type];
         return prop ? { ...l, paint: { ...l.paint, [prop]: 1 } } : l;
       });
@@ -112,6 +113,7 @@
       // MapLibre 5+ requires absolute sprite and glyph URLs; the style keeps them page-relative.
       const absolute = url => url.startsWith('{') ? url : decodeURI(new URL(url, location.href).href);
       if (typeof style.sprite === 'string') style.sprite = absolute(style.sprite);
+      else if (Array.isArray(style.sprite)) style.sprite = style.sprite.map(s => ({ ...s, url: absolute(s.url) }));
       if (style.glyphs) style.glyphs = absolute(style.glyphs);
       const parts = segments(style.layers);
       const maps = parts.map((part, index) => {

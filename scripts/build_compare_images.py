@@ -84,10 +84,15 @@ def render_qgis(b: dict, force: bool) -> Image.Image | None:
         project = ROOT / "style" / "strassenraumkarte.unlabelled.qgz"
         if not project.exists():
             subprocess.run([sys.executable, str(ROOT / "scripts" / "make_unlabelled_project.py")], check=True)
-        for attempt in (1, 2):
+        # QGIS 4.2.1 sometimes fails a metatile ("QPainter::begin: Paint device returned engine == 0");
+        # resume with smaller metatiles, which a fresh generation directory requires.
+        for attempt, metatile in ((1, 8), (2, 8), (3, 2), (4, 1)):
+            if attempt == 3:
+                import shutil
+                shutil.rmtree(out, ignore_errors=True)
             command = [str(ROOT / "render" / "render_tiles.sh"), "--project", str(project), "--bbox", bbox(b),
                        "--zmin", str(b["z"]), "--zmax", str(b["z"]), "--format", "png", "--advanced-effects",
-                       "--out", str(out)] + (["--resume"] if attempt == 2 else [])
+                       "--metatile", str(metatile), "--out", str(out)] + (["--resume"] if attempt in (2, 4) else [])
             log = subprocess.run(command, capture_output=True, text=True)
             if all(p.exists() for *_, p in tiles(b, out, "png")):
                 break
@@ -97,7 +102,7 @@ def render_qgis(b: dict, force: bool) -> Image.Image | None:
     return stitch(b, out, "png")
 
 
-def fetch_original(b: dict) -> Image.Image:
+def fetch_original(b: dict) -> Image.Image | None:
     root = CACHE / "original"
     for _, _, path in tiles(b, root, "jpg"):
         if path.exists():
@@ -111,6 +116,8 @@ def fetch_original(b: dict) -> Image.Image:
         except Exception as error:  # noqa: BLE001 - outside the original's extent the block stays blank
             print(f"  original {z}/{x}/{y} unavailable: {error}", flush=True)
         time.sleep(0.2)
+    if not any(path.exists() for *_, path in tiles(b, root, "jpg")):
+        return None  # outside the original's zoom range or extent
     return stitch(b, root, "jpg")
 
 
@@ -155,6 +162,7 @@ def main() -> None:
             image = (render_qgis(b, args.force) if source == "qgis" else fetch_original(b) if source == "original"
                      else capture(b, source, args.force) if source in VARIANTS else sys.exit(f"unknown source {source}"))
             if image is None:
+                entry["images"].pop(source, None)
                 continue
             if image.size != (b["nx"] * TILE, b["ny"] * TILE):
                 sys.exit(f"{source}/{b['block']}: size {image.size}, expected {(b['nx'] * TILE, b['ny'] * TILE)}")

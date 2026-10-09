@@ -62,7 +62,9 @@ def effect_params(effect: ET.Element) -> dict[str, Any]:
 def enabled_effects(owner: ET.Element) -> tuple[list[dict[str, Any]], bool]:
     """Effects of the effect stack directly on `owner`, and whether the source is drawn."""
     stack = owner.find("effect[@type='effectStack']")
-    if stack is None or direct_options(stack).get("enabled", "1") not in {"1", "true"}:
+    # The stack's on/off switch is an XML attribute (enabled="0"), not one of its options.
+    if stack is None or stack.get("enabled", "1") not in {"1", "true"} \
+            or direct_options(stack).get("enabled", "1") not in {"1", "true"}:
         return [], True
     effects, draws_source = [], True
     for effect in stack.findall("effect"):

@@ -148,7 +148,7 @@
    "id": "area-52.5505-13.2303",
    "z": 17,
    "x0": 70350,
-   "y0": 42966,
+   "y0": 42965,
    "nx": 6,
    "ny": 3,
    "fixed": false,
@@ -175,7 +175,8 @@
     "feature_way pier",
     "landuse wood",
     "road concrete:plates"
-   ]
+   ],
+   "note": "moved up one tile row: QGIS 4.2.1 fails every tile of row y=42968 (QPainter engine == 0), even with 1x1 metatiles"
   },
   {
    "id": "area-52.4250-13.7411",
