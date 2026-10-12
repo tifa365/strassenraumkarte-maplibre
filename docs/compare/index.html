@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Straßenraumkarte, drawn by MapLibre</title>
+<title>Straßenraumkarte Effects Comparison</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
@@ -51,101 +51,63 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);paddin
 <body>
 <div class="wrap">
 <header>
-  <div class="eyebrow">Berlin · MapLibre vector port</div>
-  <h1>Straßenraumkarte, drawn by MapLibre</h1>
-  <p class="lede">The street-space map rendered in the browser from vector tiles, compared with the QGIS renderer it was ported from and the published original tiles. Drag the divider on each plate.</p>
-  <ul class="facts">
-    <li>mean ΔE to QGIS <b>1.53</b></li>
-    <li>to the original <b>1.94</b></li>
-    <li>pixels at or below ΔE 2.3 <b>70 %</b></li>
-    <li>161 feature classes · 3.2 M sampled pixels</li>
-  </ul>
+  <div class="eyebrow">Berlin · QGIS effects in MapLibre</div>
+  <h1>Straßenraumkarte: four ways to draw the QGIS effects</h1>
+  <p class="lede">The same map areas drawn by QGIS (with all paint effects), by the published 2024 tiles, and by each MapLibre variant. Pick what is shown on each side of the divider and drag it. The areas were chosen so that every QGIS effect with Berlin data appears in at least one of them.</p>
+  <ul class="facts" id="facts"></ul>
 </header>
 
-<figure>
-  <div class="plate"><img id="overview" alt="MapLibre rendering of central Berlin from Tiergarten to Friedrichshain at zoom 15"></div>
-  <figcaption><strong>Tiergarten to Friedrichshain</strong><span><span class="zoom">z15</span> MapLibre, 9 × 6 tiles, ca. 6.7 × 4.5 km</span></figcaption>
-</figure>
-
 <section>
-  <h2>Side by side</h2>
-  <p class="section-note">Left of the divider: the QGIS reference render (or the 2024 original tiles); right: MapLibre. The original is older OSM data, so some lanes and features differ for that reason alone. Street, square and waterway names are left out of the QGIS and MapLibre pictures; the original tiles are published pictures and keep theirs.</p>
+  <h2>Variants</h2>
+  <p class="section-note"><b>A</b> today's port (emulated building shadows, road edges and glows only) · <b>B</b> stock MapLibre 6.13, every effect emulated with extra layers and pre-blurred sprites · <b>C</b> stock MapLibre plus custom WebGL layers · <b>D</b> MapLibre with our own renderer patches. Variants without pictures are not built yet. All text labels are left out except in the original tiles, which are published pictures.</p>
 </section>
 <div class="grid" id="pairs"></div>
 
-<footer>Map data © OpenStreetMap contributors (ODbL). QGIS reference rendered with QGIS 4.2.1 with effects; original tiles from tiles.osm-berlin.org. Colour differences are pixel-weighted CIE76 ΔE over six comparison blocks at z15–z18.</footer>
+<footer>Map data © OpenStreetMap contributors (ODbL). QGIS reference rendered with QGIS 4.2.1 with effects (render/render_tiles.sh --advanced-effects) from a label-free copy of the project; original tiles from tiles.osm-berlin.org. Images: scripts/build_compare_images.py, areas: scripts/find_compare_areas.py, effect coverage: scripts/audit_effects.py.</footer>
 </div>
 <script>
-const DATA = {
- "overview": "img/overview-z15.jpg",
- "pairs": [
-  {
-   "title": "Hermannplatz",
-   "zoom": "z17",
-   "qgis": "img/hermannplatz-qgis.jpg",
-   "maplibre": "img/hermannplatz-maplibre.jpg",
-   "original": "img/hermannplatz-original.jpg"
-  },
-  {
-   "title": "Werbellinstraße, Rollbergsiedlung",
-   "zoom": "z17",
-   "qgis": "img/werbellinstr-qgis.jpg",
-   "maplibre": "img/werbellinstr-maplibre.jpg",
-   "original": "img/werbellinstr-original.jpg"
-  },
-  {
-   "title": "Karl-Marx-Straße",
-   "zoom": "z18",
-   "qgis": "img/kms18-qgis.jpg",
-   "maplibre": "img/kms18-maplibre.jpg",
-   "original": "img/kms18-original.jpg"
-  },
-  {
-   "title": "Karl-Marx-Straße / Ringbahn",
-   "zoom": "z17",
-   "qgis": "img/bridges-qgis.jpg",
-   "maplibre": "img/bridges-maplibre.jpg",
-   "original": "img/bridges-original.jpg"
-  },
-  {
-   "title": "Hasenheide / Hermannstraße, street level",
-   "zoom": "z19",
-   "qgis": "img/street19-qgis.jpg",
-   "maplibre": "img/street19-maplibre.jpg",
-   "original": "img/street19-original.jpg"
-  }
- ]
-};
-document.getElementById('overview').src = DATA.overview;
 const host = document.getElementById('pairs');
-DATA.pairs.forEach((p, i) => {
-  const fig = document.createElement('figure');
-  const hasOrig = !!p.original;
-  fig.innerHTML = `
-    <div class="plate"><div class="cmp" style="--pos:50%">
-      <img class="right" alt="MapLibre rendering of ${p.title}" src="${p.maplibre}">
-      <img class="left" alt="Reference rendering of ${p.title}" src="${p.qgis}">
-      <div class="divider"></div><span class="tag l">QGIS</span><span class="tag r">MapLibre</span>
-    </div></div>
-    <div class="controls">
-      <input type="range" id="swipe-${i}" min="0" max="100" value="50" aria-label="Divider position for ${p.title}">
-      ${hasOrig ? `<span class="seg" role="group" aria-label="Left side shows"><button type="button" aria-pressed="true" data-src="qgis">QGIS</button><button type="button" aria-pressed="false" data-src="original">Original 2024</button></span>` : ''}
-    </div>
-    <figcaption><strong>${p.title}</strong><span><span class="zoom">${p.zoom}</span> 6 × 3 tiles</span></figcaption>`;
-  host.appendChild(fig);
-  const cmp = fig.querySelector('.cmp'), range = fig.querySelector('input'), left = fig.querySelector('.left'), tag = fig.querySelector('.tag.l');
-  const set = v => { cmp.style.setProperty('--pos', v + '%'); range.value = v; };
-  range.addEventListener('input', () => set(range.value));
-  const drag = e => { const r = cmp.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; set(Math.max(0, Math.min(100, x / r.width * 100)).toFixed(1)); };
-  let down = false;
-  cmp.addEventListener('pointerdown', e => { down = true; cmp.setPointerCapture(e.pointerId); drag(e); });
-  cmp.addEventListener('pointermove', e => { if (down) drag(e); });
-  cmp.addEventListener('pointerup', () => { down = false; });
-  fig.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-    fig.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    left.src = p[b.dataset.src];
-    tag.textContent = b.dataset.src === 'qgis' ? 'QGIS' : 'Original 2024';
-  }));
+const pretty = id => id.startsWith('area-') ? `Area ${id.slice(5).replace('-', ', ')}` : id.replace(/-z(\d+)$/, ' ($1)').replace(/^./, c => c.toUpperCase());
+fetch('data.json').then(r => r.json()).then(data => {
+  const facts = document.getElementById('facts');
+  for (const [k, v] of Object.entries(data.facts || {})) facts.insertAdjacentHTML('beforeend', `<li>${k} <b>${v}</b></li>`);
+  data.order.forEach((blockId, i) => {
+    const b = data.blocks[blockId];
+    const sources = Object.keys(data.labels).filter(k => b.images[k]);
+    if (sources.length < 2) return;
+    const variants = sources.filter(k => !['qgis', 'original'].includes(k));
+    const start = { left: sources.includes('qgis') ? 'qgis' : sources[0], right: variants[variants.length - 1] || sources[1] };
+    const seg = side => `<span class="seg" role="group" aria-label="${side} side shows">${sources.map(k =>
+      `<button type="button" data-side="${side}" data-src="${k}" aria-pressed="${k === start[side]}">${data.labels[k]}</button>`).join('')}</span>`;
+    const fig = document.createElement('figure');
+    fig.innerHTML = `
+      <div class="plate"><div class="cmp" style="--pos:50%;aspect-ratio:${b.nx}/${b.ny}">
+        <img class="right" alt="" src="${b.images[start.right]}">
+        <img class="left" alt="" src="${b.images[start.left]}">
+        <div class="divider"></div><span class="tag l">${data.labels[start.left]}</span><span class="tag r">${data.labels[start.right]}</span>
+      </div></div>
+      <div class="controls">
+        <span>Left</span>${seg('left')}
+        <input type="range" min="0" max="100" value="50" aria-label="Divider position">
+        <span>Right</span>${seg('right')}
+      </div>
+      <figcaption><strong>${pretty(blockId)}</strong><span><span class="zoom">z${b.z}</span> ${b.nx} × ${b.ny} tiles${b.items ? ' · shows: ' + b.items.join(', ') : ''}</span></figcaption>`;
+    host.appendChild(fig);
+    const cmp = fig.querySelector('.cmp'), range = fig.querySelector('input');
+    const set = v => { cmp.style.setProperty('--pos', v + '%'); range.value = v; };
+    range.addEventListener('input', () => set(range.value));
+    const drag = e => { const r = cmp.getBoundingClientRect(); set(Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)).toFixed(1)); };
+    let down = false;
+    cmp.addEventListener('pointerdown', e => { down = true; cmp.setPointerCapture(e.pointerId); drag(e); });
+    cmp.addEventListener('pointermove', e => { if (down) drag(e); });
+    cmp.addEventListener('pointerup', () => { down = false; });
+    fig.querySelectorAll('.seg button').forEach(btn => btn.addEventListener('click', () => {
+      const side = btn.dataset.side;
+      fig.querySelectorAll(`.seg button[data-side="${side}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+      fig.querySelector(side === 'left' ? 'img.left' : 'img.right').src = b.images[btn.dataset.src];
+      fig.querySelector(side === 'left' ? '.tag.l' : '.tag.r').textContent = data.labels[btn.dataset.src];
+    }));
+  });
 });
 </script>
 </body>
