@@ -65,8 +65,18 @@ CALIBRATED: dict[str, dict[str, Any]] = {
     "building_parts_dissolved_height|*|0|dropShadow": {
         "blur": 1.5 * MERCATOR_SCALE, "spread": 0.9 * MERCATOR_SCALE, "distance": 0.2 * MERCATOR_SCALE,
         "angle": 40.0, "opacity": 0.10,
+        # QGIS's shadow also fades as the map zooms out (plateau 20 levels at raster z19, 13 at z18 and
+        # z17), which a ground-metre model does not: opacity by MapLibre zoom (raster zoom - 1).
+        "opacity_zoom": [[16, 0.06], [17, 0.065], [18, 0.10]],
     },
 }
+
+
+def opacity_expression(effect: dict[str, Any]) -> Any:
+    """The effect's opacity, zoom-interpolated when calibrated so (CALIBRATED opacity_zoom)."""
+    if "opacity_zoom" in effect:
+        return ["interpolate", ["linear"], ["zoom"], *(v for z, o in effect["opacity_zoom"] for v in (z, o))]
+    return round(effect.get("opacity", 1), 4)
 
 
 class Catalogue:
@@ -322,7 +332,7 @@ class Builder:
         for layer in self.style["layers"]:
             if effect_tags.base_id(layer) == "building-shadow":
                 layer["paint"].update({
-                    "line-opacity": round(measured["opacity"], 4),
+                    "line-opacity": opacity_expression(measured),
                     "line-width": _scaled(2 * zero_m), "line-blur": _scaled(zero_m - solid_m),
                     "line-translate": _translate(_metres(measured["distance"]), measured["angle"]),
                     "line-translate-anchor": "map",
@@ -531,7 +541,7 @@ class BuilderD(Builder):
         paint: dict[str, Any] = {
             f"{t}-layer-shadow-mode": MODES[effect["type"]],
             f"{t}-layer-shadow-color": rgba(effect.get("color", "#000000")),
-            f"{t}-layer-shadow-opacity": round(effect.get("opacity", 1), 4),
+            f"{t}-layer-shadow-opacity": opacity_expression(effect),
             f"{t}-layer-shadow-blur": zoom_blur if zoom_blur is not None else px(effect.get("blur", 0), unit),
             # QGIS shadows multiply, glows blend normally (catalogue "blend"); glows built here default to normal
             f"{t}-layer-shadow-blend": "multiply" if effect.get("blend", "normal" if effect["type"].endswith("Glow") else "multiply") == "multiply" else "normal",
@@ -810,6 +820,8 @@ class BuilderC(Builder):
                 "spread_m": _metres(effect.get("spread", 0)),
                 "keys": {key: fidelity},
             }
+            if "opacity_zoom" in effect:
+                spec["opacity_zoom"] = effect["opacity_zoom"]
             if unit == "MM":
                 spec["blur_px"] = effect.get("blur", 0) * MM_PX
             if blur_steps:

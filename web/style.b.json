@@ -183254,7 +183254,21 @@
       },
       "paint": {
         "line-color": "#232323",
-        "line-opacity": 0.1,
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          0.06,
+          17,
+          0.065,
+          18,
+          0.1
+        ],
         "line-width": [
           "interpolate",
           [

@@ -184776,7 +184776,21 @@
         "fill-layer-draw-source": false,
         "fill-layer-shadow-mode": "drop",
         "fill-layer-shadow-color": "#232323",
-        "fill-layer-shadow-opacity": 0.1,
+        "fill-layer-shadow-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          0.06,
+          17,
+          0.065,
+          18,
+          0.1
+        ],
         "fill-layer-shadow-blur": [
           "interpolate",
           [

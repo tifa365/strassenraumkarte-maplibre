@@ -255,7 +255,20 @@ class EffectLayer {
     gl.uniform1i(this.composite.uniforms.u_mask, 1);
     const c = spec.color;
     gl.uniform3f(this.composite.uniforms.u_color, c[0], c[1], c[2]);
-    gl.uniform1f(this.composite.uniforms.u_opacity, spec.opacity);
+    // opacity: constant, or interpolated by zoom (calibrated effects fade as QGIS's do when zooming out)
+    let opacity = spec.opacity;
+    if (spec.opacity_zoom) {
+      const stops = spec.opacity_zoom;
+      opacity = stops[0][1];
+      for (let i = 0; i < stops.length; i++) {
+        if (zoom >= stops[i][0]) opacity = stops[i][1];
+        if (i + 1 < stops.length && zoom >= stops[i][0] && zoom < stops[i + 1][0]) {
+          const t = (zoom - stops[i][0]) / (stops[i + 1][0] - stops[i][0]);
+          opacity = stops[i][1] + t * (stops[i + 1][1] - stops[i][1]);
+        }
+      }
+    }
+    gl.uniform1f(this.composite.uniforms.u_opacity, opacity);
     gl.uniform1f(this.composite.uniforms.u_gain, this.gain);
     gl.uniform1i(this.composite.uniforms.u_inner, spec.inner ? 1 : 0);
     gl.enable(gl.BLEND);

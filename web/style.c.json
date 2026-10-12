@@ -59,7 +59,21 @@
         "spread_m": 0.9,
         "keys": {
           "building_parts_dissolved_height|*|0|dropShadow": "approx"
-        }
+        },
+        "opacity_zoom": [
+          [
+            16,
+            0.06
+          ],
+          [
+            17,
+            0.065
+          ],
+          [
+            18,
+            0.1
+          ]
+        ]
       },
       {
         "id": "fx-feature_polygon_middleground-chimney-0-dropShadow@feature-polygon-middle-fill--stratum-low",
