@@ -110,7 +110,6 @@
    ],
    "images": {
     "qgis": "img/hermannplatz-z14-qgis.jpg",
-    "original": "img/hermannplatz-z14-original.jpg",
     "a": "img/hermannplatz-z14-a.jpg",
     "b": "img/hermannplatz-z14-b.jpg",
     "d": "img/hermannplatz-z14-d.jpg",
@@ -386,7 +385,6 @@
    ],
    "images": {
     "qgis": "img/area-52.5204-13.3951-qgis.jpg",
-    "original": "img/area-52.5204-13.3951-original.jpg",
     "a": "img/area-52.5204-13.3951-a.jpg",
     "b": "img/area-52.5204-13.3951-b.jpg",
     "d": "img/area-52.5204-13.3951-d.jpg",
@@ -412,7 +410,6 @@
    ],
    "images": {
     "qgis": "img/area-52.4250-13.7411-qgis.jpg",
-    "original": "img/area-52.4250-13.7411-original.jpg",
     "a": "img/area-52.4250-13.7411-a.jpg",
     "b": "img/area-52.4250-13.7411-b.jpg",
     "d": "img/area-52.4250-13.7411-d.jpg",
@@ -484,7 +481,6 @@
    ],
    "images": {
     "qgis": "img/area-52.4150-13.6588-qgis.jpg",
-    "original": "img/area-52.4150-13.6588-original.jpg",
     "a": "img/area-52.4150-13.6588-a.jpg",
     "b": "img/area-52.4150-13.6588-b.jpg",
     "d": "img/area-52.4150-13.6588-d.jpg",
@@ -644,38 +640,43 @@
    "dE": 4.396,
    "dE 4x4": 3.815,
    "<=2.3": 0.35,
+   "dE fx": 5.373,
    "blocks": 11
   },
   "a": {
    "dE": 2.201,
    "dE 4x4": 1.479,
    "<=2.3": 0.673,
+   "dE fx": 4.076,
    "blocks": 16
   },
   "b": {
    "dE": 2.232,
    "dE 4x4": 1.487,
    "<=2.3": 0.67,
+   "dE fx": 3.853,
    "blocks": 16
   },
   "d": {
    "dE": 2.279,
    "dE 4x4": 1.498,
    "<=2.3": 0.661,
+   "dE fx": 3.899,
    "blocks": 16
   },
   "c": {
-   "dE": 2.239,
+   "dE": 2.236,
    "dE 4x4": 1.468,
    "<=2.3": 0.668,
+   "dE fx": 3.762,
    "blocks": 16
   }
  },
  "facts": {
-  "Original (2024): dE 4x4 to QGIS": "3.81",
-  "A \u00b7 today: dE 4x4 to QGIS": "1.48",
-  "B \u00b7 stock emulation: dE 4x4 to QGIS": "1.49",
-  "D \u00b7 patched renderer: dE 4x4 to QGIS": "1.50",
-  "C \u00b7 custom layers: dE 4x4 to QGIS": "1.47"
+  "Original (2024): dE 4x4 to QGIS": "3.81 (effects 5.37)",
+  "A \u00b7 today: dE 4x4 to QGIS": "1.48 (effects 4.08)",
+  "B \u00b7 stock emulation: dE 4x4 to QGIS": "1.49 (effects 3.85)",
+  "D \u00b7 patched renderer: dE 4x4 to QGIS": "1.50 (effects 3.90)",
+  "C \u00b7 custom layers: dE 4x4 to QGIS": "1.47 (effects 3.76)"
  }
 }

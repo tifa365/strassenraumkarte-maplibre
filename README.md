@@ -198,7 +198,9 @@ follow the original tiles, ΔE 0.4 to them). Repeated runs of one commit differ
 by about 0.001 in the mean within a session and 0.03 across sessions, so compare
 changes with a same-session A/B (`scripts/parity_check.py`, below). QGIS paint
 effects (building shadows, road edge shade, forest/scrub glow) are approximated
-with blurred lines; see `docs/MAPLIBRE_PARITY.md`. The material changes:
+with blurred lines; see `docs/MAPLIBRE_PARITY.md`. Three fuller ways of rendering the effects
+(stock emulation, WebGL custom layers, a patched renderer) are compared in looks, speed and
+maintenance in `docs/MAPLIBRE_EFFECTS_COMPARISON.md`. The material changes:
 
 | Class | ΔE before → after | Change |
 | --- | --- | --- |
