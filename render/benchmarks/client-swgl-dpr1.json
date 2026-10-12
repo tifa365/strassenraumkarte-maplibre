@@ -1,0 +1,138 @@
+{
+ "when": "2026-10-09T16:34:36.761Z",
+ "viewport": [
+  1280,
+  800
+ ],
+ "dpr": 1,
+ "gl": "swiftshader",
+ "runs": 2,
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+ "coldLoads": [
+  {
+   "mapObjectMs": 1492,
+   "styleLoadedMs": 5780,
+   "firstDrawnMs": 8518,
+   "domContentLoaded": 729.7999997138977,
+   "network": {
+    "other": {
+     "reqs": 5,
+     "bytes": 5767
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 221411
+    },
+    "style": {
+     "reqs": 1,
+     "bytes": 3628155
+    },
+    "sprite": {
+     "reqs": 6,
+     "bytes": 4924901
+    },
+    "tiles": {
+     "reqs": 414,
+     "bytes": 1420913
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 89245
+    }
+   },
+   "pageErrors": 0
+  },
+  {
+   "mapObjectMs": 853,
+   "styleLoadedMs": 6014,
+   "firstDrawnMs": 8054,
+   "domContentLoaded": 565.7999997138977,
+   "network": {
+    "other": {
+     "reqs": 5,
+     "bytes": 5767
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 221403
+    },
+    "style": {
+     "reqs": 1,
+     "bytes": 3628155
+    },
+    "sprite": {
+     "reqs": 6,
+     "bytes": 4924901
+    },
+    "tiles": {
+     "reqs": 414,
+     "bytes": 1420913
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 89245
+    }
+   },
+   "pageErrors": 0
+  }
+ ],
+ "sweep": {
+  "rows": [
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 0,
+    "settleMs": 3457.7,
+    "tileReqs": 552,
+    "tileBytes": 2390759,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 1,
+    "settleMs": 2430.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 0,
+    "settleMs": 1179.4,
+    "tileReqs": 423,
+    "tileBytes": 347290,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 1,
+    "settleMs": 1245,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   }
+  ],
+  "pageErrors": 0
+ },
+ "motion": {
+  "pan-z17": {
+   "frames": 21,
+   "meanFps": 2.2,
+   "p50ms": 433.3,
+   "p95ms": 766.6,
+   "p99ms": 1050,
+   "over50ms": 19
+  },
+  "zoom-16-18": {
+   "frames": 22,
+   "meanFps": 2.5,
+   "p50ms": 383.4,
+   "p95ms": 633.3,
+   "p99ms": 1033.3,
+   "over50ms": 21
+  }
+ }
+}

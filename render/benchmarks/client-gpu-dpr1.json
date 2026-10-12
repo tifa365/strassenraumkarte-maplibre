@@ -1,0 +1,540 @@
+{
+ "when": "2026-10-09T16:30:03.761Z",
+ "viewport": [
+  1280,
+  800
+ ],
+ "dpr": 1,
+ "gl": "metal",
+ "runs": 3,
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "coldLoads": [
+  {
+   "mapObjectMs": 842,
+   "styleLoadedMs": 1920,
+   "firstDrawnMs": 1981,
+   "domContentLoaded": 563.5999999046326,
+   "network": {
+    "other": {
+     "reqs": 5,
+     "bytes": 5767
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 221391
+    },
+    "style": {
+     "reqs": 1,
+     "bytes": 3628155
+    },
+    "sprite": {
+     "reqs": 6,
+     "bytes": 14774703
+    },
+    "tiles": {
+     "reqs": 414,
+     "bytes": 1420913
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 89228
+    }
+   },
+   "pageErrors": 0
+  },
+  {
+   "mapObjectMs": 561,
+   "styleLoadedMs": 1612,
+   "firstDrawnMs": 1670,
+   "domContentLoaded": 281.59999990463257,
+   "network": {
+    "other": {
+     "reqs": 5,
+     "bytes": 5767
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 221385
+    },
+    "style": {
+     "reqs": 1,
+     "bytes": 3628155
+    },
+    "sprite": {
+     "reqs": 6,
+     "bytes": 14774703
+    },
+    "tiles": {
+     "reqs": 414,
+     "bytes": 80574
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 88852
+    }
+   },
+   "pageErrors": 0
+  },
+  {
+   "mapObjectMs": 515,
+   "styleLoadedMs": 1625,
+   "firstDrawnMs": 1693,
+   "domContentLoaded": 241.59999990463257,
+   "network": {
+    "other": {
+     "reqs": 5,
+     "bytes": 5767
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 221403
+    },
+    "style": {
+     "reqs": 1,
+     "bytes": 3628155
+    },
+    "sprite": {
+     "reqs": 6,
+     "bytes": 14774703
+    },
+    "tiles": {
+     "reqs": 414,
+     "bytes": 80574
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 88828
+    }
+   },
+   "pageErrors": 0
+  }
+ ],
+ "sweep": {
+  "rows": [
+   {
+    "area": "werbellinstr",
+    "z": 14,
+    "run": 0,
+    "settleMs": 3848.2,
+    "tileReqs": 414,
+    "tileBytes": 4729942,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 14,
+    "run": 1,
+    "settleMs": 385.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 14,
+    "run": 2,
+    "settleMs": 387.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 15,
+    "run": 0,
+    "settleMs": 1296.1,
+    "tileReqs": 276,
+    "tileBytes": 1429479,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 15,
+    "run": 1,
+    "settleMs": 351.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 15,
+    "run": 2,
+    "settleMs": 369.2,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 16,
+    "run": 0,
+    "settleMs": 1098.8,
+    "tileReqs": 564,
+    "tileBytes": 1274403,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 16,
+    "run": 1,
+    "settleMs": 372.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 16,
+    "run": 2,
+    "settleMs": 371.2,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 17,
+    "run": 0,
+    "settleMs": 769.4,
+    "tileReqs": 423,
+    "tileBytes": 442216,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 17,
+    "run": 1,
+    "settleMs": 369.7,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 17,
+    "run": 2,
+    "settleMs": 369.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 18,
+    "run": 0,
+    "settleMs": 652.5,
+    "tileReqs": 376,
+    "tileBytes": 229130,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 18,
+    "run": 1,
+    "settleMs": 369,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 18,
+    "run": 2,
+    "settleMs": 369.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 14,
+    "run": 0,
+    "settleMs": 1785.1,
+    "tileReqs": 276,
+    "tileBytes": 3137872,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 14,
+    "run": 1,
+    "settleMs": 375.5,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 14,
+    "run": 2,
+    "settleMs": 383.1,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 0,
+    "settleMs": 1205.8,
+    "tileReqs": 414,
+    "tileBytes": 1605476,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 1,
+    "settleMs": 398.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 2,
+    "settleMs": 405.3,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 16,
+    "run": 0,
+    "settleMs": 791.8,
+    "tileReqs": 423,
+    "tileBytes": 762719,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 16,
+    "run": 1,
+    "settleMs": 369.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 16,
+    "run": 2,
+    "settleMs": 370.1,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 0,
+    "settleMs": 698.9,
+    "tileReqs": 423,
+    "tileBytes": 347290,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 1,
+    "settleMs": 369.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 2,
+    "settleMs": 370,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 18,
+    "run": 0,
+    "settleMs": 588.9,
+    "tileReqs": 376,
+    "tileBytes": 187096,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 18,
+    "run": 1,
+    "settleMs": 367.8,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 18,
+    "run": 2,
+    "settleMs": 369.3,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 14,
+    "run": 0,
+    "settleMs": 1999.3,
+    "tileReqs": 368,
+    "tileBytes": 2279917,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 14,
+    "run": 1,
+    "settleMs": 385,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 14,
+    "run": 2,
+    "settleMs": 379.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 15,
+    "run": 0,
+    "settleMs": 1019.3,
+    "tileReqs": 414,
+    "tileBytes": 1014173,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 15,
+    "run": 1,
+    "settleMs": 351.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 15,
+    "run": 2,
+    "settleMs": 370.7,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 16,
+    "run": 0,
+    "settleMs": 899.4,
+    "tileReqs": 564,
+    "tileBytes": 592981,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 16,
+    "run": 1,
+    "settleMs": 370.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 16,
+    "run": 2,
+    "settleMs": 371.5,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 17,
+    "run": 0,
+    "settleMs": 619,
+    "tileReqs": 423,
+    "tileBytes": 224236,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 17,
+    "run": 1,
+    "settleMs": 369.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 17,
+    "run": 2,
+    "settleMs": 368.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 18,
+    "run": 0,
+    "settleMs": 419.8,
+    "tileReqs": 376,
+    "tileBytes": 128196,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 18,
+    "run": 1,
+    "settleMs": 368.7,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 18,
+    "run": 2,
+    "settleMs": 368.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   }
+  ],
+  "pageErrors": 0
+ },
+ "motion": {
+  "pan-z17": {
+   "frames": 775,
+   "meanFps": 60,
+   "p50ms": 16.7,
+   "p95ms": 16.7,
+   "p99ms": 16.8,
+   "over50ms": 0
+  },
+  "zoom-16-18": {
+   "frames": 774,
+   "meanFps": 60,
+   "p50ms": 16.7,
+   "p95ms": 16.7,
+   "p99ms": 16.8,
+   "over50ms": 0
+  }
+ }
+}

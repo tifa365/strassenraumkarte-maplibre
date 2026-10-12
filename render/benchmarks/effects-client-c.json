@@ -1,0 +1,165 @@
+{
+ "when": "2026-10-09T20:32:20.140Z",
+ "variant": "c",
+ "viewport": [
+  1280,
+  800
+ ],
+ "dpr": 1,
+ "gl": "metal",
+ "runs": 2,
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "coldLoads": [
+  {
+   "mapObjectMs": 90,
+   "styleLoadedMs": 1535,
+   "firstDrawnMs": 2412,
+   "domContentLoaded": 10.400000095367432,
+   "network": {
+    "other": {
+     "reqs": 7,
+     "bytes": 3813781
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 1163030
+    },
+    "sprite": {
+     "reqs": 12,
+     "bytes": 5144394
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 89227
+    }
+   },
+   "pageErrors": 0
+  },
+  {
+   "mapObjectMs": 82,
+   "styleLoadedMs": 1593,
+   "firstDrawnMs": 2418,
+   "domContentLoaded": 7.900000095367432,
+   "network": {
+    "other": {
+     "reqs": 7,
+     "bytes": 3813781
+    },
+    "lib": {
+     "reqs": 2,
+     "bytes": 1163030
+    },
+    "sprite": {
+     "reqs": 12,
+     "bytes": 5144394
+    },
+    "fonts": {
+     "reqs": 2,
+     "bytes": 89250
+    }
+   },
+   "pageErrors": 0
+  }
+ ],
+ "sweep": {
+  "rows": [
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 0,
+    "settleMs": 1829.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 1,
+    "settleMs": 804.2,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 0,
+    "settleMs": 737,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 1,
+    "settleMs": 685.5,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 15,
+    "run": 0,
+    "settleMs": 885,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 15,
+    "run": 1,
+    "settleMs": 770.5,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 17,
+    "run": 0,
+    "settleMs": 1003.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 17,
+    "run": 1,
+    "settleMs": 603,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   }
+  ],
+  "pageErrors": 0
+ },
+ "motion": {
+  "pan-z17": {
+   "frames": 93,
+   "meanFps": 10.7,
+   "p50ms": 99.9,
+   "p95ms": 183.3,
+   "p99ms": 266.6,
+   "over50ms": 82
+  },
+  "zoom-16-18": {
+   "frames": 83,
+   "meanFps": 9.6,
+   "p50ms": 100,
+   "p95ms": 116.7,
+   "p99ms": 216.6,
+   "over50ms": 80
+  }
+ },
+ "redrawMs": {
+  "hermannplatz-z15": 107.2,
+  "hermannplatz-z17": 91.1,
+  "werbellinstr-z15": 101.7,
+  "werbellinstr-z17": 92
+ }
+}

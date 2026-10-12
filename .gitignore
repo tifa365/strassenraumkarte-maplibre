@@ -62,3 +62,7 @@ render/live-preview/
 style/*.unlabelled.qgz
 # comparison render cache (scripts/build_compare_images.py)
 .cache/
+
+# Raw benchmark corpora (MB-sized CSV/JSON; the summaries next to them are kept)
+render/benchmarks/*/tiles.csv
+render/benchmarks/*/corpus.json
