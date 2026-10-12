@@ -13,6 +13,10 @@
 //   --width/--height    viewport in CSS px (default 1280x800)
 //   --base URL          web server (default http://127.0.0.1:8080)
 //
+//   BENCH_ONLY=redraw   only the frame cost (25 synchronous redraws per area and zoom)
+//   BENCH_ONLY=profile  only the frame profile: GL calls per frame and GPU time per layer
+//                       (--profile-zooms 15,17)
+//
 // Needs web/ served on :8080 and Martin on :3000 (same as capture_maplibre_block.js).
 // Software GL (default) is CPU-bound: frame times are pessimistic compared to a real GPU.
 const path = require('path');
@@ -37,6 +41,7 @@ const runs = Number(flag('--runs', 3));
 const dpr = Number(flag('--dpr', 1));
 const W = Number(flag('--width', 1280)), H = Number(flag('--height', 800));
 const zooms = flag('--zooms', '14,15,16,17,18').split(',').map(Number);
+const profileZooms = flag('--profile-zooms', '15,17').split(',').map(Number);
 const AREAS = { werbellinstr: [17, 70425, 43010], hermannplatz: [17, 70422, 43004], bridges: [17, 70441, 43017] };
 const areaNames = flag('--areas', Object.keys(AREAS).join(',')).split(',');
 const outFile = flag('--out', path.join(__dirname, '..', 'render', 'benchmarks', `client-${new Date().toISOString().replace(/[:.]/g, '-')}.json`));
@@ -157,8 +162,15 @@ async function viewportSweep(browser) {
   return { rows: out, pageErrors: errors.length };
 }
 
+// Waits for the GPU to finish the queued work. Chrome's gl.finish() returns once the commands are
+// handed to the GPU process, which queues ~20 frames before blocking: timed with finish, frames
+// look fast until the queue is full. A 1x1 readPixels needs the result and really waits (~5 ms of
+// its own on the M1, included in every number below).
+const SYNC = `(gl => { const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); })`;
+
 async function redrawCost(browser) {
-  // Frame cost without the vsync cap: synchronous redraw of every canvas + gl.finish(), per area at z15 and z17.
+  // Frame cost without the vsync cap: synchronous redraw of every canvas, GPU-synced, per area at
+  // z15 and z17. 40 frames; the median of the last 30 (the first frames fill caches).
   const { page } = await newPage(browser, true);
   await page.goto(`${base}/index.html?variant=${variant}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction('Array.isArray(window.__maps) && window.__maps.every(m => m.isStyleLoaded())', { timeout: 120000 });
@@ -167,24 +179,130 @@ async function redrawCost(browser) {
     const [lon, lat] = centre(AREAS[name]);
     for (const z of [15, 17]) {
       await settleTime(page, ['jump', lon, lat, z], 240000);
-      const ms = await page.evaluate(() => {
+      const ms = await page.evaluate((SYNC) => {
+        const sync = eval(SYNC);
         const maps = window.__maps;
         const gls = maps.map(m => m.painter?.context?.gl || m.getCanvas().getContext('webgl2'));
         const times = [];
-        const count = {bindFramebuffer: 0, clear: 0};
+        const count = {bindFramebuffer: 0, clear: 0, drawElements: 0, drawArrays: 0};
         const restore = gls.flatMap(gl => Object.keys(count).map(n => { const f = gl[n].bind(gl); gl[n] = (...a) => { count[n]++; return f(...a); }; return () => { gl[n] = f; }; }));
-        for (let i = 0; i < 25; i++) {
+        for (let i = 0; i < 40; i++) {
           const t0 = performance.now();
-          for (let k = 0; k < maps.length; k++) { maps[k].redraw(); gls[k].finish(); }
+          for (let k = 0; k < maps.length; k++) { maps[k].redraw(); gls[k].bindFramebuffer(gls[k].FRAMEBUFFER, null); sync(gls[k]); }
           times.push(performance.now() - t0);
         }
         restore.forEach(f => f());
-        times.sort((a, b) => a - b);
-        window.__redrawCounts = {all: times.map(Math.round).join(" "), perFrame: Object.fromEntries(Object.entries(count).map(([k, v]) => [k, Math.round(v / 25)])), center: map.getCenter(), zoom: map.getZoom()};
-        return times.slice(5);  // drop warm-up outliers at the fast end
-      });
+        window.__redrawCounts = {frames: times.map(Math.round).join(" "), perFrame: Object.fromEntries(Object.entries(count).map(([k, v]) => [k, Math.round(v / 40)])), center: map.getCenter(), zoom: map.getZoom()};
+        return times.slice(10);
+      }, SYNC);
       out[`${name}-z${z}`] = r1(median(ms));
       console.log(name, z, r1(median(ms)), JSON.stringify(await page.evaluate(() => window.__redrawCounts)));
+    }
+  }
+  await page.close();
+  return out;
+}
+
+async function profileFrames(browser) {
+  // Where a frame's time goes, per area at z15 and z17: GL call counts per frame (frames that skip
+  // work show up as a different count), 20 GPU-synced frames, then one frame with every layer that
+  // draws synced and timed on its own. Per-layer times include the pipeline drain the sync costs
+  // (a few tenths of a ms each), so they rank layers rather than add up to the frame.
+  // The variants' effect code reports its offscreen passes into window.__profile while it is an array.
+  const { page } = await newPage(browser, true);
+  await page.goto(`${base}/index.html?variant=${variant}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.waitForFunction('Array.isArray(window.__maps) && window.__maps.every(m => m.isStyleLoaded())', { timeout: 120000 });
+  const out = {};
+  for (const name of areaNames) {
+    const [lon, lat] = centre(AREAS[name]);
+    for (const z of profileZooms) {
+      await settleTime(page, ['jump', lon, lat, z], 240000);
+      const r = await page.evaluate((SYNC) => {
+        const sync = eval(SYNC);
+        const result = { frames: [], layers: [], passes: [], drainMs: 0 };
+        const layers = {};
+        for (const m of window.__maps) {
+          const painter = m.painter, gl = painter.context.gl;
+          let frame, cur = null, fbo = null, vp = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+          const where = () => `${fbo ? 'fbo' : 'canvas'} ${vp[0]}x${vp[1]}`;
+          const count = (rec, key) => { rec[key] = (rec[key] || 0) + 1; };
+          const orig = {};
+          const wrap = (fn, before) => { orig[fn] = gl[fn]; gl[fn] = function (...a) { before(...a); return orig[fn].apply(gl, a); }; };
+          wrap('bindFramebuffer', (t, f) => { fbo = f; frame.binds++; if (cur) cur.binds++; });
+          wrap('viewport', (x, y, w, h) => { vp = [w, h]; });
+          wrap('clear', () => { frame.clears++; if (cur) cur.clears++; });
+          wrap('texImage2D', () => { frame.texImage++; if (cur) cur.texImage++; });
+          const draw = () => { count(frame.draws, where()); if (cur) { cur.draws++; count(cur.drawsBy, where()); } };
+          wrap('drawArrays', draw);
+          wrap('drawElements', draw);
+          const newFrame = () => { frame = { binds: 0, clears: 0, texImage: 0, draws: {} }; };
+          let timed = false;
+          const render = painter.renderLayer;
+          painter.renderLayer = function (p, tm, layer, coords, frc) {
+            if (!timed) return render.call(this, p, tm, layer, coords, frc);
+            const rec = layers[layer.id] ||= { id: layer.id, type: layer.type, calls: 0, ms: 0, binds: 0, clears: 0, draws: 0, texImage: 0, drawsBy: {} };
+            cur = rec; rec.calls++;
+            const before = rec.draws + rec.clears;
+            const t0 = performance.now();
+            render.call(this, p, tm, layer, coords, frc);
+            if (rec.draws + rec.clears > before) sync(gl);  // reads from whatever target is bound
+            rec.ms += performance.now() - t0;
+            cur = null;
+          };
+          const one = (timedFrame) => {
+            newFrame();
+            frame.map = result.frames.filter(f => f.map === undefined).length;
+            const t0 = performance.now();
+            m.redraw();
+            frame.cpuMs = performance.now() - t0;
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            sync(gl);
+            frame.ms = performance.now() - t0;
+            frame.timed = timedFrame;
+            result.frames.push(frame);
+          };
+          for (let i = 0; i < 20; i++) one(false);
+          const t0 = performance.now(); sync(gl); sync(gl); result.drainMs += (performance.now() - t0) / 2;
+          timed = true;
+          window.__profile = [];
+          one(true);
+          result.passes.push(...window.__profile);
+          window.__profile = null;
+          timed = false;
+          painter.renderLayer = render;
+          for (const fn of Object.keys(orig)) gl[fn] = orig[fn];
+        }
+        result.drainMs /= window.__maps.length;
+        result.layers = Object.values(layers);
+        return result;
+      }, SYNC);
+      const key = `${name}-z${z}`;
+      out[key] = r;
+      // the first map holds nearly everything; the opacity-group maps after it draw a few layers each
+      const plain = r.frames.filter(f => !f.timed && f.map === 0);
+      const sumDraws = f => Object.values(f.draws).reduce((a, b) => a + b, 0);
+      const uniq = a => [...new Set(a)].join('/');
+      console.log(`\n${key}: map 0 frame ms (GPU-synced): ${plain.map(f => r1(f.ms)).join(' ')}; median of last 10: ${r1(median(plain.slice(-10).map(f => f.ms)))}`);
+      console.log(`  of which CPU (before the sync): ${plain.map(f => r1(f.cpuMs)).join(' ')}`);
+      console.log(`  per frame: binds ${uniq(plain.map(f => f.binds))}, clears ${uniq(plain.map(f => f.clears))}, draws ${uniq(plain.map(sumDraws))}, texImage2D ${uniq(plain.map(f => f.texImage))}` +
+        `; other maps: ${r.frames.filter(f => !f.timed && f.map > 0).map(f => r1(f.ms)).join(' ')} ms`);
+      const byTarget = {};
+      for (const f of plain) for (const [k, v] of Object.entries(f.draws)) byTarget[k] = (byTarget[k] || 0) + v / plain.length;
+      console.log('  draws by target: ' + Object.entries(byTarget).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}: ${r1(v)}`).join(', '));
+      const top = [...r.layers].sort((a, b) => b.ms - a.ms).slice(0, 15);
+      const total = r.layers.reduce((a, l) => a + l.ms, 0);
+      const drawing = r.layers.filter(l => l.draws || l.clears);
+      const timedFrame = r.frames.find(f => f.timed && f.map === 0);
+      console.log(`  layers: ${r.layers.length}, ${drawing.length} draw; serialised frame ${r1(timedFrame?.ms)} ms, ${r1(total)} in layers, an empty sync costs ${r.drainMs.toFixed(2)}; top 15 (ms, draws, binds, clears):`);
+      for (const l of top) console.log(`    ${l.ms.toFixed(2).padStart(6)} ${String(l.draws).padStart(4)} ${String(l.binds).padStart(4)} ${String(l.clears).padStart(4)}  ${l.id} [${l.type}] ${Object.entries(l.drawsBy).map(([k, v]) => `${k}:${v}`).join(' ')}`);
+      const byType = {};
+      for (const l of r.layers) { const k = l.id.startsWith('fx-') ? `effect ${l.type}` : l.type; byType[k] = (byType[k] || 0) + l.ms; }
+      console.log('  ms by layer kind: ' + Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${r1(v)}`).join(', '));
+      if (r.passes.length) {
+        const by = {};
+        for (const p of r.passes) { const k = `${p.w}x${p.h} sigma ${r1(p.sigma)} taps ${p.taps}`; by[k] = (by[k] || 0) + 1; }
+        console.log('  effect passes: ' + Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v}× ${k}`).join('; '));
+      }
     }
   }
   await page.close();
@@ -236,11 +354,20 @@ async function motion(browser) {
   result.renderer = renderer;
   console.log('renderer:', renderer);
 
+  // BENCH_ONLY=profile: where the frame time goes (GL counts per frame, per-layer GPU time)
+  if (process.env.BENCH_ONLY === 'profile') {
+    result.profile = await profileFrames(browser);
+    await browser.close();
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
+    console.log('wrote', outFile);
+    return;
+  }
   // BENCH_ONLY=redraw measures the frame cost in a fresh browser, without the earlier phases
   if (process.env.BENCH_ONLY === 'redraw') {
     result.redrawMs = await redrawCost(browser);
     await browser.close();
-    console.log('redraw cost (ms per full frame, median; CPU + GPU, no vsync):', JSON.stringify(result.redrawMs));
+    console.log('redraw cost (ms per full frame, median, GPU-synced; no vsync):', JSON.stringify(result.redrawMs));
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, JSON.stringify(result, null, 1));
     return;
@@ -275,7 +402,7 @@ async function motion(browser) {
     console.log(`  z${z}: first ${f(first, 'settleMs')} [${first.length ? r1(Math.max(...first.map(r => r.settleMs))) : '-'}] ms, ` +
       `${f(first, 'tileReqs')} tile reqs, ${first.length ? r1(median(first.map(r => r.tileBytes)) / 1024) : '-'} KiB | revisit ${f(again, 'settleMs')} ms`);
   }
-  console.log('\nredraw cost (ms per full frame, median; CPU + GPU, no vsync):', JSON.stringify(result.redrawMs));
+  console.log('\nredraw cost (ms per full frame, median, GPU-synced; no vsync):', JSON.stringify(result.redrawMs));
   console.log('\nmotion:', JSON.stringify(result.motion, null, 1));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, JSON.stringify(result, null, 1));

@@ -1,5 +1,5 @@
 {
- "when": "2026-10-09T20:32:20.140Z",
+ "when": "2026-10-12T21:01:35.790Z",
  "variant": "c",
  "viewport": [
   1280,
@@ -11,14 +11,14 @@
  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
  "coldLoads": [
   {
-   "mapObjectMs": 90,
-   "styleLoadedMs": 1535,
-   "firstDrawnMs": 2412,
-   "domContentLoaded": 10.400000095367432,
+   "mapObjectMs": 609,
+   "styleLoadedMs": 1628,
+   "firstDrawnMs": 2250,
+   "domContentLoaded": 8.599999904632568,
    "network": {
     "other": {
      "reqs": 7,
-     "bytes": 3813781
+     "bytes": 3912276
     },
     "lib": {
      "reqs": 2,
@@ -30,20 +30,20 @@
     },
     "fonts": {
      "reqs": 2,
-     "bytes": 89227
+     "bytes": 89242
     }
    },
    "pageErrors": 0
   },
   {
-   "mapObjectMs": 82,
-   "styleLoadedMs": 1593,
-   "firstDrawnMs": 2418,
-   "domContentLoaded": 7.900000095367432,
+   "mapObjectMs": 81,
+   "styleLoadedMs": 1252,
+   "firstDrawnMs": 1925,
+   "domContentLoaded": 7.600000381469727,
    "network": {
     "other": {
      "reqs": 7,
-     "bytes": 3813781
+     "bytes": 3912276
     },
     "lib": {
      "reqs": 2,
@@ -55,7 +55,7 @@
     },
     "fonts": {
      "reqs": 2,
-     "bytes": 89250
+     "bytes": 89220
     }
    },
    "pageErrors": 0
@@ -64,37 +64,19 @@
  "sweep": {
   "rows": [
    {
-    "area": "hermannplatz",
-    "z": 15,
+    "area": "werbellinstr",
+    "z": 14,
     "run": 0,
-    "settleMs": 1829.6,
+    "settleMs": 1865.7,
     "tileReqs": 0,
     "tileBytes": 0,
     "fontReqs": 0
    },
    {
-    "area": "hermannplatz",
-    "z": 15,
+    "area": "werbellinstr",
+    "z": 14,
     "run": 1,
-    "settleMs": 804.2,
-    "tileReqs": 0,
-    "tileBytes": 0,
-    "fontReqs": 0
-   },
-   {
-    "area": "hermannplatz",
-    "z": 17,
-    "run": 0,
-    "settleMs": 737,
-    "tileReqs": 0,
-    "tileBytes": 0,
-    "fontReqs": 0
-   },
-   {
-    "area": "hermannplatz",
-    "z": 17,
-    "run": 1,
-    "settleMs": 685.5,
+    "settleMs": 455.9,
     "tileReqs": 0,
     "tileBytes": 0,
     "fontReqs": 0
@@ -103,7 +85,7 @@
     "area": "werbellinstr",
     "z": 15,
     "run": 0,
-    "settleMs": 885,
+    "settleMs": 791.5,
     "tileReqs": 0,
     "tileBytes": 0,
     "fontReqs": 0
@@ -112,7 +94,25 @@
     "area": "werbellinstr",
     "z": 15,
     "run": 1,
-    "settleMs": 770.5,
+    "settleMs": 419.8,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 16,
+    "run": 0,
+    "settleMs": 881.7,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 16,
+    "run": 1,
+    "settleMs": 404.6,
     "tileReqs": 0,
     "tileBytes": 0,
     "fontReqs": 0
@@ -121,7 +121,7 @@
     "area": "werbellinstr",
     "z": 17,
     "run": 0,
-    "settleMs": 1003.6,
+    "settleMs": 481.6,
     "tileReqs": 0,
     "tileBytes": 0,
     "fontReqs": 0
@@ -130,7 +130,205 @@
     "area": "werbellinstr",
     "z": 17,
     "run": 1,
-    "settleMs": 603,
+    "settleMs": 382,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 18,
+    "run": 0,
+    "settleMs": 381.8,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "werbellinstr",
+    "z": 18,
+    "run": 1,
+    "settleMs": 382.3,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 14,
+    "run": 0,
+    "settleMs": 1430.1,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 14,
+    "run": 1,
+    "settleMs": 561.1,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 0,
+    "settleMs": 997.1,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 15,
+    "run": 1,
+    "settleMs": 437.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 16,
+    "run": 0,
+    "settleMs": 619.8,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 16,
+    "run": 1,
+    "settleMs": 390.2,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 0,
+    "settleMs": 376.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 17,
+    "run": 1,
+    "settleMs": 368.3,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 18,
+    "run": 0,
+    "settleMs": 366,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "hermannplatz",
+    "z": 18,
+    "run": 1,
+    "settleMs": 364.1,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 14,
+    "run": 0,
+    "settleMs": 1209,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 14,
+    "run": 1,
+    "settleMs": 438.4,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 15,
+    "run": 0,
+    "settleMs": 832.7,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 15,
+    "run": 1,
+    "settleMs": 393,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 16,
+    "run": 0,
+    "settleMs": 649.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 16,
+    "run": 1,
+    "settleMs": 382,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 17,
+    "run": 0,
+    "settleMs": 401.6,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 17,
+    "run": 1,
+    "settleMs": 364.9,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 18,
+    "run": 0,
+    "settleMs": 426.2,
+    "tileReqs": 0,
+    "tileBytes": 0,
+    "fontReqs": 0
+   },
+   {
+    "area": "bridges",
+    "z": 18,
+    "run": 1,
+    "settleMs": 365,
     "tileReqs": 0,
     "tileBytes": 0,
     "fontReqs": 0
@@ -140,26 +338,28 @@
  },
  "motion": {
   "pan-z17": {
-   "frames": 93,
-   "meanFps": 10.7,
-   "p50ms": 99.9,
-   "p95ms": 183.3,
-   "p99ms": 266.6,
-   "over50ms": 82
+   "frames": 515,
+   "meanFps": 60,
+   "p50ms": 16.7,
+   "p95ms": 16.8,
+   "p99ms": 16.8,
+   "over50ms": 0
   },
   "zoom-16-18": {
-   "frames": 83,
-   "meanFps": 9.6,
-   "p50ms": 100,
-   "p95ms": 116.7,
-   "p99ms": 216.6,
-   "over50ms": 80
+   "frames": 516,
+   "meanFps": 60,
+   "p50ms": 16.7,
+   "p95ms": 16.7,
+   "p99ms": 16.8,
+   "over50ms": 0
   }
  },
  "redrawMs": {
-  "hermannplatz-z15": 107.2,
-  "hermannplatz-z17": 91.1,
-  "werbellinstr-z15": 101.7,
-  "werbellinstr-z17": 92
+  "werbellinstr-z15": 15.2,
+  "werbellinstr-z17": 12.4,
+  "hermannplatz-z15": 17.4,
+  "hermannplatz-z17": 11.5,
+  "bridges-z15": 13.3,
+  "bridges-z17": 10.8
  }
 }

@@ -8,12 +8,12 @@
   "sha": "1033d48ba10b991d6d9f60afbed94c81662ef038"
  },
  "patches": {
-  "web/maplibre/patches/gl-js/0001-Layer-effects-blend-modes-draw-source-QGIS-style-sha.patch": "15e5150319feb5632e4033d0f03f8f4286c22938beccb27dec55c65f02eda000",
+  "web/maplibre/patches/gl-js/0001-Layer-effects-blend-modes-draw-source-QGIS-style-sha.patch": "2bc3535c56a3cbebef6c1dcf454b4b391ae02cf442f39c3359c58474af33afb3",
   "web/maplibre/patches/style-spec/0001-Add-strassenraumkarte-layer-effect-paint-properties-.patch": "c2cb01ad7b692c0c6ce5cfad1193eb9160e790faf5c3ab77779b1c568a6b5d31"
  },
  "files": {
   "maplibre-gl-worker.mjs": "991969efd56e214a6f3fc67969fcc3c1b054b7b0e45528aae5fc5e1d84671824",
-  "maplibre-gl.mjs": "49532b5d5281625877b4d889cad2b4631d791456808ee072bd45dc89ec8194f4"
+  "maplibre-gl.mjs": "a3b881e5075f38ceaa35ecf380bb0dd99838ca456aa1fd793d4b30c1770acf4e"
  },
  "builder": "scripts/build_maplibre_bundle.sh"
 }

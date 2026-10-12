@@ -1,26 +1,63 @@
-From b589f6e08ae3fadd49ba5588f39204c502da82bd Mon Sep 17 00:00:00 2001
+From ac2f5174c04b03996be98004dfa377affeeeb5bb Mon Sep 17 00:00:00 2001
 From: srk <srk@local>
 Date: Fri, 9 Oct 2026 20:49:43 +0200
 Subject: [PATCH] Layer effects: blend modes, draw-source, QGIS-style shadows
  and glows, layer groups, symbol/circle layer opacity
 
 ---
+ src/render/frame_render_context.ts          |  18 +
  src/render/painter.ts                       |  22 ++
- src/shaders/glsl/layer_blur.fragment.glsl   |  27 +++
- src/shaders/glsl/layer_effect.fragment.glsl |  30 +++
+ src/shaders/glsl/layer_blur.fragment.glsl   |  26 ++
+ src/shaders/glsl/layer_effect.fragment.glsl |  30 ++
  src/shaders/shaders.ts                      |   6 +
- src/webgl/draw/draw_circle.ts               |  15 ++
- src/webgl/draw/draw_fill.ts                 |  12 +-
- src/webgl/draw/draw_layer_opacity.ts        | 253 +++++++++++++++++++-
- src/webgl/draw/draw_line.ts                 |   8 +-
- src/webgl/draw/draw_symbol.ts               |  15 ++
- src/webgl/program/layer_effect_program.ts   |  63 +++++
+ src/webgl/draw/draw_circle.ts               |  15 +
+ src/webgl/draw/draw_fill.ts                 |  14 +-
+ src/webgl/draw/draw_layer_opacity.ts        | 388 +++++++++++++++++++-
+ src/webgl/draw/draw_line.ts                 |  10 +-
+ src/webgl/draw/draw_symbol.ts               |  15 +
+ src/webgl/program/layer_effect_program.ts   |  66 ++++
  src/webgl/program/program_uniforms.ts       |   5 +
- 11 files changed, 446 insertions(+), 10 deletions(-)
+ 12 files changed, 600 insertions(+), 15 deletions(-)
  create mode 100644 src/shaders/glsl/layer_blur.fragment.glsl
  create mode 100644 src/shaders/glsl/layer_effect.fragment.glsl
  create mode 100644 src/webgl/program/layer_effect_program.ts
 
+diff --git a/src/render/frame_render_context.ts b/src/render/frame_render_context.ts
+index 4735f5b..d3a3274 100644
+--- a/src/render/frame_render_context.ts
++++ b/src/render/frame_render_context.ts
+@@ -90,6 +90,8 @@ const MERCATOR_SHADER_VARIANT: ProjectionShaderVariant = {
+  * The state of one frame, created per render and updated as rendering proceeds.
+  * Corresponds to part of MapLibre Native's `PaintParameters`.
+  */
++export type TileClippingMaskState = {source: string; nextID: number; ids: Record<string, number>};
++
+ export class FrameRenderContext {
+     currentPass: RenderPass;
+     currentLayer: number = 0;
+@@ -215,6 +217,22 @@ export class FrameRenderContext {
+         this.currentStencilSource = undefined;
+     }
+ 
++    /**
++     * The clipping-mask bookkeeping of the bound target, to put back with restoreTileClippingMasks
++     * after a layer was drawn into a scratch framebuffer with masks of its own (strassenraumkarte
++     * layer effects): the target's stencil buffer is untouched meanwhile, so the next layer on it
++     * need not draw its masks again.
++     */
++    saveTileClippingMasks(): TileClippingMaskState {
++        return {source: this.currentStencilSource, nextID: this.nextStencilID, ids: this.tileClippingMaskIDs};
++    }
++
++    restoreTileClippingMasks(state: TileClippingMaskState): void {
++        this.currentStencilSource = state.source;
++        this.nextStencilID = state.nextID;
++        this.tileClippingMaskIDs = state.ids;
++    }
++
+     /** Draws the clipping masks of a layer's tiles into the stencil buffer, unless its source's masks are already there. */
+     renderTileClippingMasks(layer: StyleLayer, tileIDs: OverscaledTileID[]): void {
+         if (this.currentStencilSource === layer.source || !layer.isTileClipped() || !tileIDs?.length) {
 diff --git a/src/render/painter.ts b/src/render/painter.ts
 index 9306694..c9d57f4 100644
 --- a/src/render/painter.ts
@@ -85,25 +122,24 @@ index 9306694..c9d57f4 100644
          if (this.debugBuffer) this.debugBuffer.destroy();
 diff --git a/src/shaders/glsl/layer_blur.fragment.glsl b/src/shaders/glsl/layer_blur.fragment.glsl
 new file mode 100644
-index 0000000..8516964
+index 0000000..3edbafb
 --- /dev/null
 +++ b/src/shaders/glsl/layer_blur.fragment.glsl
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,26 @@
 +// One pass of a separable Gaussian blur over a layer's alpha (strassenraumkarte layer effects).
 +// u_channel 0 reads the layer's alpha, 1 the previous pass's result (stored in .r).
 +uniform sampler2D u_image;
 +uniform vec2 u_direction; // one output texel along the pass direction, in uv
-+uniform float u_sigma;    // in output texels
++uniform float u_sigma;    // in output texels (at most 3: larger blurs run on a scaled-down target)
++uniform int u_radius;     // 3 sigma, the loop bound: a small blur costs a small loop
 +uniform int u_channel;
 +
 +in vec2 v_pos;
 +
 +void main() {
-+    int radius = int(ceil(u_sigma * 3.0));
 +    float total = 0.0;
 +    float sum = 0.0;
-+    for (int i = -48; i <= 48; i++) {
-+        if (abs(i) > radius) continue;
++    for (int i = -u_radius; i <= u_radius; i++) {
 +        float w = exp(-0.5 * float(i * i) / max(u_sigma * u_sigma, 1e-4));
 +        vec4 t = texture(u_image, v_pos + u_direction * float(i));
 +        sum += w * (u_channel == 0 ? t.a : t.r);
@@ -184,7 +220,7 @@ index 3875b36..d9cf496 100644
      symbolIcon: prepare(symbolIconFrag, symbolIconVert),
      symbolSDF: prepare(symbolSDFFrag, symbolSDFVert),
 diff --git a/src/webgl/draw/draw_circle.ts b/src/webgl/draw/draw_circle.ts
-index 0d7f1da..db24ee2 100644
+index 0d7f1da..dd8fe17 100644
 --- a/src/webgl/draw/draw_circle.ts
 +++ b/src/webgl/draw/draw_circle.ts
 @@ -1,4 +1,5 @@
@@ -202,7 +238,7 @@ index 0d7f1da..db24ee2 100644
 +    if (needsLayerComposite(effects)) {
 +        // strassenraumkarte: draw the layer into the scratch framebuffer, then composite it with its effect
 +        if (!layerHasData(tileManager, layer, coords)) return;
-+        const results = prepareDrawLayerOpacity(painter, layer, coords);
++        const results = prepareDrawLayerOpacity(painter, layer, coords, tileManager, effects);
 +        drawCirclesDirect(painter, tileManager, layer, coords, frameRenderContext);
 +        drawLayerComposite(painter, effects, results, layer);
 +        return;
@@ -215,7 +251,7 @@ index 0d7f1da..db24ee2 100644
      const opacity = layer.paint.get('circle-opacity');
      const strokeWidth = layer.paint.get('circle-stroke-width');
 diff --git a/src/webgl/draw/draw_fill.ts b/src/webgl/draw/draw_fill.ts
-index 7530953..497d226 100644
+index 7530953..47bb109 100644
 --- a/src/webgl/draw/draw_fill.ts
 +++ b/src/webgl/draw/draw_fill.ts
 @@ -9,7 +9,7 @@ import {
@@ -235,12 +271,13 @@ index 7530953..497d226 100644
 +    const effects = layerEffectParams(layer);
 +    if (needsLayerComposite(effects) || layer.paint.get('fill-layer-group')) {
          if (frameRenderContext.currentPass !== 'translucent') return;
+-        const results = prepareDrawLayerOpacity(painter, layer, coords);
 +        if (!layerHasData(tileManager, layer, coords)) return;
 +        if (!needsLayerComposite(effects)) {  // a plain group member draws straight into the group's image
 +            drawFillAndOutline(painter, tileManager, layer, coords, frameRenderContext);
 +            return;
 +        }
-         const results = prepareDrawLayerOpacity(painter, layer, coords);
++        const results = prepareDrawLayerOpacity(painter, layer, coords, tileManager, effects);
          drawFillAndOutline(painter, tileManager, layer, coords, frameRenderContext);
 -        drawLayerOpacity(painter, layerOpacity, results, layer);
 +        drawLayerComposite(painter, effects, results, layer);
@@ -248,16 +285,17 @@ index 7530953..497d226 100644
      }
  
 diff --git a/src/webgl/draw/draw_layer_opacity.ts b/src/webgl/draw/draw_layer_opacity.ts
-index 3a203fe..139e566 100644
+index 3a203fe..e620a7c 100644
 --- a/src/webgl/draw/draw_layer_opacity.ts
 +++ b/src/webgl/draw/draw_layer_opacity.ts
-@@ -2,16 +2,23 @@ import {DepthMode} from '../depth_mode.ts';
+@@ -2,16 +2,32 @@ import {DepthMode} from '../depth_mode.ts';
  import {StencilMode} from '../stencil_mode.ts';
  import {CullFaceMode} from '../cull_face_mode.ts';
  import {layerOpacityUniformValues} from '../program/layer_opacity_program.ts';
 +import {layerBlurUniformValues, layerEffectUniformValues} from '../program/layer_effect_program.ts';
 +import {ColorMode} from '../color_mode.ts';
  import {Color} from '@maplibre/maplibre-gl-style-spec';
++import {EXTENT} from '../../data/extent.ts';
  
  import type {Painter} from '../../render/painter.ts';
  import type {LineStyleLayer} from '../../style/style_layer/line_style_layer.ts';
@@ -266,42 +304,149 @@ index 3a203fe..139e566 100644
 +import type {Framebuffer} from '../framebuffer.ts';
 +import type {TileManager} from '../../tile/tile_manager.ts';
 +import type {StyleLayer} from '../../style/style_layer.ts';
++import type {FrameRenderContext, TileClippingMaskState} from '../../render/frame_render_context.ts';
++
++/** a window-pixel rectangle [x0, y0, x1, y1], origin bottom-left as gl.scissor counts */
++export type PixelRect = [number, number, number, number];
  
  export type PrepareDrawLayerOpacityResult = {
      compositeTarget: WebGLFramebuffer;
      compositeViewport: [number, number, number, number];
 +    /** the scratch framebuffer the layer was drawn into (a nested one inside a layer group) */
 +    fbo: Framebuffer;
++    /** where the layer and its effect can touch the screen (null: anywhere), so passes are scissored to it */
++    rect: PixelRect | null;
++    /** the composite target's clipping masks, restored after the composite */
++    masks: TileClippingMaskState;
  };
  
  /**
-@@ -19,13 +26,14 @@ export type PrepareDrawLayerOpacityResult = {
+@@ -19,26 +35,192 @@ export type PrepareDrawLayerOpacityResult = {
   * render the whole layer to a scratch FBO, then composite with `layerOpacity`.
   * Applies opacity uniformly to the layer instead of accumulating alpha across overlapping segments.
   */
 -export function prepareDrawLayerOpacity(painter: Painter, layer: LineStyleLayer | FillStyleLayer, coords: OverscaledTileID[]): PrepareDrawLayerOpacityResult {
-+export function prepareDrawLayerOpacity(painter: Painter, layer: LineStyleLayer | FillStyleLayer | StyleLayer, coords: OverscaledTileID[]): PrepareDrawLayerOpacityResult {
++export function prepareDrawLayerOpacity(painter: Painter, layer: LineStyleLayer | FillStyleLayer | StyleLayer, coords: OverscaledTileID[],
++    tileManager?: TileManager, effect?: LayerEffectParams): PrepareDrawLayerOpacityResult {
      const context = painter.context;
++    const frc = painter.frameRenderContext;
      const compositeTarget = context.bindFramebuffer.get();
      const compositeViewport = context.viewport.get();
      const [, , width, height] = compositeViewport;
  
 -    bindLayerOpacity(painter, width, height);
++    // the layer's tiles with data, grown by the effect's reach: a composited layer costs several
++    // full-target passes, which the scissor confines to this rectangle (a group's members are not
++    // known yet when the group opens, and a terrain tile texture is small anyway: no rectangle)
++    let rect = tileManager && !painter.layerGroup && !frc.isRenderingToTexture ?
++        tileRect(frc, tileManager, layer, coords, width, height, effect ? effectReach(effect, frc.data.pixelRatio || 1) + 2 : 0) : null;
++    // a rectangle that is nearly the whole target saves nothing, and a scissored clear is no longer
++    // a plain clear of the render pass (the driver then loads the old contents first)
++    if (rect && (rect[2] - rect[0]) * (rect[3] - rect[1]) > 0.9 * width * height) rect = null;
++    const masks = frc.saveTileClippingMasks();
++
 +    // Inside a layer group the group owns layerOpacityFbo; a member with its own composite nests one level down.
 +    const fbo = painter.layerGroup ? bindNestedFbo(painter, width, height) : (bindLayerOpacity(painter, width, height), painter.layerOpacityFbo);
  
      context.viewport.set([0, 0, width, height]);
++    // the blur reads 3 sigma around what it writes, twice: clean that far out
++    scissor(context.gl, rect && effect ? expand(rect, effectReach(effect, frc.data.pixelRatio || 1) + 3 * blurSigma(effect, frc.data.pixelRatio || 1), width, height) : rect);
      context.clear({color: Color.transparent, depth: 1, stencil: 0});
-@@ -35,10 +43,80 @@ export function prepareDrawLayerOpacity(painter: Painter, layer: LineStyleLayer
++    scissor(context.gl, null);
+ 
+-    painter.frameRenderContext.invalidateTileClippingMasks();
+-    painter.frameRenderContext.renderTileClippingMasks(layer, coords);
++    frc.invalidateTileClippingMasks();
++    frc.renderTileClippingMasks(layer, coords);
  
      return {
          compositeTarget,
 -        compositeViewport
 +        compositeViewport,
-+        fbo
++        fbo,
++        rect,
++        masks
      };
  }
  
++function blurSigma(p: LayerEffectParams, ratio: number): number {
++    return p.mode !== 'none' ? p.blur * ratio / 2 : 0;
++}
++
++/** how far outside the layer's own pixels its effect reaches, in pixels */
++function effectReach(p: LayerEffectParams, ratio: number): number {
++    if (p.mode === 'none') return 0;
++    return 3 * blurSigma(p, ratio) + Math.hypot(p.translate[0], p.translate[1]) * ratio;
++}
++
++/**
++ * The bounding box of a bucket's vertices in tile units, from the arrays MapLibre uploaded, kept
++ * on the bucket: with it, a layer with a few small features costs passes over a few pixels, not
++ * over its tiles. null when the arrays are gone or the bucket type is unknown.
++ */
++function bucketBounds(bucket: any, type: string): [number, number, number, number] | null {
++    if (bucket.srkBounds !== undefined) return bucket.srkBounds;
++    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
++    const grow = (x: number, y: number) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
++    const arr = bucket.layoutVertexArray;
++    if (type === 'symbol') {
++        const instances = bucket.symbolInstances;
++        const n = instances?.length || 0;
++        for (let i = 0; i < n; i++) { const s = instances.get(i); grow(s.anchorX, s.anchorY); }
++    } else if (arr?.int16 && arr.length) {
++        const stride = arr.bytesPerElement / 2, v = arr.int16;
++        for (let i = 0; i < arr.length; i++) {
++            let x = v[i * stride], y = v[i * stride + 1];
++            if (type === 'line') { x >>= 1; y >>= 1; }                  // a_pos_normal: position << 1 | flag
++            else if (type === 'circle') { x = (x + 32768) >> 3; y = (y + 32768) >> 3; }  // a_pos: (position * 8 + extrude) - 2^15
++            grow(x, y);
++        }
++    }
++    bucket.srkBounds = x0 === Infinity ? null : [x0, y0, x1, y1];
++    return bucket.srkBounds;
++}
++
++/** The window rectangle covered by the layer's features, grown by margin; null for the whole viewport. */
++function tileRect(frc: FrameRenderContext, tileManager: TileManager, layer: StyleLayer, coords: OverscaledTileID[],
++    width: number, height: number, margin: number): PixelRect | null {
++    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
++    for (const coord of coords) {
++        const bucket = tileManager.getTile(coord)?.getBucket(layer);
++        if (!bucket || (bucket as any).isEmpty?.()) continue;
++        const m = frc.getProjectionDataForTile(coord).mainMatrix;
++        const b = bucketBounds(bucket, layer.type) || [0, 0, EXTENT, EXTENT];
++        for (const [x, y] of [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]]) {
++            const w = m[3] * x + m[7] * y + m[15];
++            if (w <= 0) return null;  // a corner behind the camera: no useful rectangle
++            const px = ((m[0] * x + m[4] * y + m[12]) / w + 1) / 2 * width;
++            const py = ((m[1] * x + m[5] * y + m[13]) / w + 1) / 2 * height;
++            if (px < x0) x0 = px; if (px > x1) x1 = px;
++            if (py < y0) y0 = py; if (py > y1) y1 = py;
++        }
++    }
++    if (x0 === Infinity) return null;
++    // the vertices are feature outlines, anchors or centres: allow for line widths, icons and radii
++    const ratio = frc.data.pixelRatio || 1;
++    margin += (layer.type === 'symbol' ? 128 : layer.type === 'line' || layer.type === 'circle' ? 48 : 0) * ratio;
++    return expand([x0, y0, x1, y1], margin, width, height);
++}
++
++function expand(rect: PixelRect, margin: number, width: number, height: number): PixelRect {
++    return [Math.max(0, Math.floor(rect[0] - margin)), Math.max(0, Math.floor(rect[1] - margin)),
++        Math.min(width, Math.ceil(rect[2] + margin)), Math.min(height, Math.ceil(rect[3] + margin))];
++}
++
++/** Scissors to the rectangle (scaled to a smaller target when scale < 1), or turns the scissor off. */
++function scissor(gl: WebGL2RenderingContext, rect: PixelRect | null, scale = 1): void {
++    if (!rect) {
++        gl.disable(gl.SCISSOR_TEST);
++        return;
++    }
++    const x0 = Math.floor(rect[0] * scale), y0 = Math.floor(rect[1] * scale);
++    gl.enable(gl.SCISSOR_TEST);
++    gl.scissor(x0, y0, Math.ceil(rect[2] * scale) - x0, Math.ceil(rect[3] * scale) - y0);
++}
++
 +function bindNestedFbo(painter: Painter, width: number, height: number): Framebuffer {
 +    const context = painter.context;
 +    const gl = context.gl;
@@ -368,13 +513,13 @@ index 3a203fe..139e566 100644
 +    context.activeTexture.set(gl.TEXTURE0);
 +    gl.bindTexture(gl.TEXTURE_2D, group.prepared.fbo.colorAttachment.get());
 +    fullscreenPass(painter, 'layerOpacity', ColorMode.alphaBlended, layerOpacityUniformValues(group.opacity, 0), group.layer, true);
-+    painter.frameRenderContext.invalidateTileClippingMasks();
++    painter.frameRenderContext.restoreTileClippingMasks(group.prepared.masks);
 +}
 +
  function bindLayerOpacity(painter: Painter, width: number, height: number): void {
      const gl = painter.context.gl;
  
-@@ -80,7 +158,7 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
+@@ -80,7 +262,7 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
      context.viewport.set(prepareDrawLayerOpacityResult.compositeViewport);
  
      context.activeTexture.set(gl.TEXTURE0);
@@ -383,10 +528,13 @@ index 3a203fe..139e566 100644
  
      painter.frameRenderContext.useProgram('layerOpacity').draw(context, gl.TRIANGLES,
          DepthMode.disabled, StencilMode.disabled, painter.frameRenderContext.colorModeForRenderPass(), CullFaceMode.disabled,
-@@ -90,3 +168,170 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
+@@ -88,5 +270,197 @@ export function drawLayerOpacity(painter: Painter, opacity: number, prepareDrawL
+         layer.id, painter.viewportBuffer, painter.quadTriangleIndexBuffer,
+         painter.viewportSegments, layer.paint, painter.frameRenderContext.transform.zoom);
  
-     painter.frameRenderContext.invalidateTileClippingMasks();
- }
+-    painter.frameRenderContext.invalidateTileClippingMasks();
++    painter.frameRenderContext.restoreTileClippingMasks(prepareDrawLayerOpacityResult.masks);
++}
 +
 +// ---------------------------------------------------------------------------------------------
 +// strassenraumkarte layer effects: blend modes, draw-source, and QGIS-style shadows and glows
@@ -492,30 +640,44 @@ index 3a203fe..139e566 100644
 +    const frc = painter.frameRenderContext;
 +    const ratio = frc.data.pixelRatio || 1;
 +
++    // the layer is drawn: its depth and stencil in the scratch target need not be kept (the driver
++    // would otherwise write them back to memory when the render pass ends)
++    gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_STENCIL_ATTACHMENT]);
++
 +    let blurredTexture: WebGLTexture = null;
 +    let unblurred = true;
 +    let gain = 1;
++    const reach = effectReach(p, ratio);
++    const [tx0, ty0] = p.translate;
++    const shift = Math.hypot(tx0, ty0) * ratio;
 +    if (p.mode !== 'none') {
 +        const sigma = p.blur * ratio / 2;
 +        if (sigma > 0.3) {
 +            unblurred = false;
-+            const scale = sigma > 12 ? 0.25 : sigma > 4 ? 0.5 : 1;
-+            const w = Math.max(1, Math.ceil(width * scale)), h = Math.max(1, Math.ceil(height * scale));
-+            const sigmaScaled = Math.min(sigma * scale, 16);
-+            const passes: Array<[Framebuffer, WebGLTexture, [number, number], number]> = [];
-+            // one fixed pair of targets per scale level: resizing a shared pair between layers with
++            // blur at the largest power-of-two downscale that keeps sigma at or under 3 texels (the calibrated building
++            // shadow's profile at z19 is the same at 1.5, 3 and 6; 3 keeps the loops short);
++            // one fixed pair of targets per level: resizing a shared pair between layers with
 +            // different blur levels reallocates textures several times a frame (GPU stalls)
-+            const level = scale === 1 ? 0 : scale === 0.5 ? 1 : 2;
++            let scale = 1, level = 0;
++            while (sigma * scale > 3 && level < 4) { scale /= 2; level++; }
++            const w = Math.max(1, Math.ceil(width * scale)), h = Math.max(1, Math.ceil(height * scale));
++            const sigmaScaled = sigma * scale;
++            const radius = Math.ceil(3 * sigmaScaled);
 +            const a = effectFbo(painter, level * 2, w, h), b = effectFbo(painter, level * 2 + 1, w, h);
-+            passes.push([a, source, [1 / w, 0], 0]);
-+            passes.push([b, a.colorAttachment.get(), [0, 1 / h], 1]);
-+            for (const [fbo, input, direction, channel] of passes) {
++            // the second pass reads 3 sigma around what the composite reads (its rectangle plus the
++            // shadow's shift), the first pass 3 sigma further; nothing is read that was not written
++            const passes: Array<[Framebuffer, WebGLTexture, [number, number], number, PixelRect | null]> = [
++                [a, source, [1 / w, 0], 0, prepared.rect && expand(prepared.rect, shift + 3 * sigma, width, height)],
++                [b, a.colorAttachment.get(), [0, 1 / h], 1, prepared.rect && expand(prepared.rect, shift, width, height)]];
++            for (const [fbo, input, direction, channel, rect] of passes) {
 +                context.bindFramebuffer.set(fbo.framebuffer);
 +                context.viewport.set([0, 0, w, h]);
-+                context.clear({color: Color.transparent});
++                scissor(gl, rect, scale);
++                // the whole target is written: its old contents need not be loaded
++                if (!rect) gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
 +                context.activeTexture.set(gl.TEXTURE0);
 +                gl.bindTexture(gl.TEXTURE_2D, input);
-+                fullscreenPass(painter, 'layerBlur', ColorMode.unblended, layerBlurUniformValues(0, direction, sigmaScaled, channel), layer);
++                fullscreenPass(painter, 'layerBlur', ColorMode.unblended, layerBlurUniformValues(0, direction, sigmaScaled, radius, channel), layer);
 +            }
 +            blurredTexture = b.colorAttachment.get();
 +            gain = 1 + 2 * p.spread * ratio / Math.max(sigma, 0.5);
@@ -523,9 +685,19 @@ index 3a203fe..139e566 100644
 +            gain = 1 + p.spread * ratio;
 +        }
 +    }
++    // the benchmark's profiler (bench_maplibre_client.js, BENCH_ONLY=profile) collects the passes
++    const profile = (globalThis as any).__profile;
++    if (Array.isArray(profile)) {
++        const sigma = blurSigma(p, ratio);
++        let scale = 1; while (sigma * scale > 3 && scale > 1 / 16) scale /= 2;
++        profile.push({id: layer.id, w: Math.ceil(width * scale), h: Math.ceil(height * scale), sigma: unblurred ? 0 : sigma * scale,
++            taps: unblurred ? 0 : 2 * Math.ceil(3 * sigma * scale) + 1, reach,
++            area: prepared.rect ? (prepared.rect[2] - prepared.rect[0]) * (prepared.rect[3] - prepared.rect[1]) / (width * height) : 1});
++    }
 +
 +    context.bindFramebuffer.set(prepared.compositeTarget);
 +    context.viewport.set(prepared.compositeViewport);
++    scissor(gl, prepared.rect);
 +
 +    const effect = (inner: boolean) => {
 +        // map-anchored offset: x east, y south, turned with the bearing; uv y points up
@@ -552,10 +724,11 @@ index 3a203fe..139e566 100644
 +    }
 +    if (p.mode === 'inner' || p.mode === 'inner-glow') effect(true);
 +
-+    painter.frameRenderContext.invalidateTileClippingMasks();
-+}
++    scissor(gl, null);
++    painter.frameRenderContext.restoreTileClippingMasks(prepared.masks);
+ }
 diff --git a/src/webgl/draw/draw_line.ts b/src/webgl/draw/draw_line.ts
-index 4ddfee7..9a57086 100644
+index 4ddfee7..64bbc51 100644
 --- a/src/webgl/draw/draw_line.ts
 +++ b/src/webgl/draw/draw_line.ts
 @@ -11,7 +11,7 @@ import {
@@ -572,10 +745,11 @@ index 4ddfee7..9a57086 100644
      if (opacity.constantOr(1) === 0 || width.constantOr(1) === 0 || layerOpacity === 0) return;
  
 -    if (layerOpacity < 1) {
+-        const results = prepareDrawLayerOpacity(painter, layer, coords);
 +    const effects = layerEffectParams(layer);
 +    if (needsLayerComposite(effects)) {
 +        if (!layerHasData(tileManager, layer, coords)) return;
-         const results = prepareDrawLayerOpacity(painter, layer, coords);
++        const results = prepareDrawLayerOpacity(painter, layer, coords, tileManager, effects);
          drawLineTiles(painter, tileManager, layer, coords, frameRenderContext);
 -        drawLayerOpacity(painter, layerOpacity, results, layer);
 +        drawLayerComposite(painter, effects, results, layer);
@@ -583,7 +757,7 @@ index 4ddfee7..9a57086 100644
      }
  
 diff --git a/src/webgl/draw/draw_symbol.ts b/src/webgl/draw/draw_symbol.ts
-index 934e9f7..6d181be 100644
+index 934e9f7..46ee804 100644
 --- a/src/webgl/draw/draw_symbol.ts
 +++ b/src/webgl/draw/draw_symbol.ts
 @@ -5,6 +5,7 @@ import {pixelsToTileUnits} from '../../source/pixels_to_tile_units.ts';
@@ -603,7 +777,7 @@ index 934e9f7..6d181be 100644
 +    if (needsLayerComposite(effects)) {
 +        // strassenraumkarte: draw the layer into the scratch framebuffer, then composite it with its effect
 +        if (!layerHasData(tileManager, layer, coords)) return;
-+        const results = prepareDrawLayerOpacity(painter, layer, coords);
++        const results = prepareDrawLayerOpacity(painter, layer, coords, tileManager, effects);
 +        drawSymbolsDirect(painter, tileManager, layer, coords, frameRenderContext);
 +        drawLayerComposite(painter, effects, results, layer);
 +        return;
@@ -617,10 +791,10 @@ index 934e9f7..6d181be 100644
      const stencilMode = StencilMode.disabled;
 diff --git a/src/webgl/program/layer_effect_program.ts b/src/webgl/program/layer_effect_program.ts
 new file mode 100644
-index 0000000..01f9c4e
+index 0000000..e644a76
 --- /dev/null
 +++ b/src/webgl/program/layer_effect_program.ts
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,66 @@
 +import {Uniform1i, Uniform1f, Uniform2f, Uniform3f} from '../uniform_binding.ts';
 +
 +import type {Context} from '../../webgl/context.ts';
@@ -630,6 +804,7 @@ index 0000000..01f9c4e
 +    'u_image': Uniform1i;
 +    'u_direction': Uniform2f;
 +    'u_sigma': Uniform1f;
++    'u_radius': Uniform1i;
 +    'u_channel': Uniform1i;
 +};
 +
@@ -637,15 +812,17 @@ index 0000000..01f9c4e
 +    'u_image': new Uniform1i(context, locations.u_image),
 +    'u_direction': new Uniform2f(context, locations.u_direction),
 +    'u_sigma': new Uniform1f(context, locations.u_sigma),
++    'u_radius': new Uniform1i(context, locations.u_radius),
 +    'u_channel': new Uniform1i(context, locations.u_channel)
 +});
 +
 +export const layerBlurUniformValues = (
-+    textureUnit: number, direction: [number, number], sigma: number, channel: number
++    textureUnit: number, direction: [number, number], sigma: number, radius: number, channel: number
 +): UniformValues<LayerBlurUniformsType> => ({
 +    'u_image': textureUnit,
 +    'u_direction': direction,
 +    'u_sigma': sigma,
++    'u_radius': radius,
 +    'u_channel': channel
 +});
 +

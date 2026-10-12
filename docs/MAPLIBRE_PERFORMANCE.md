@@ -34,7 +34,8 @@ Three scripts, all in `scripts/`, results in `render/benchmarks/`:
   - *cache miss / cache hit*: Martin with a 512 MB cache; the first pass misses, later passes hit.
   - Requests send `Accept-Encoding: gzip` like a browser; latency is time until the whole body arrived.
 - `bench_maplibre_client.js` drives the real `web/index.html` in headless Chrome: cold load, time from
-  camera jump until all maps are loaded, and frame intervals during a 4 s pan and a 4 s zoom.
+  camera jump until all maps are loaded, frame intervals during a 4 s pan and a 4 s zoom, and the
+  GPU-synced cost of a frame (`BENCH_ONLY=redraw`; `BENCH_ONLY=profile` for where it goes).
   Run with `--gpu` (Metal, the realistic case) and without (SwiftShader software GL, a worst case).
 - `bench_raster.py` times the existing raster tiles for the same viewports via `render/preview_server.py`.
   The QGIS render speed comes from `render/full-berlin-z16-18/.render-completions.jsonl`
@@ -114,6 +115,66 @@ Frame times (GPU, 4 s linear pan at z17 and zoom z16→18): 60 fps, p99 16.8 ms,
 This is capped by the display refresh, so it shows there is no jank but not how much headroom is left.
 With software GL the same moves run at 2–3 fps (p95 0.6–0.8 s per frame) and a z17 view needs 1.2 s even when
 every tile is already in memory. A machine without a working GPU path will feel like that.
+
+## Effect variants (2026-10-12)
+
+The four effect variants (`index.html?variant=a|b|c|d`, see `MAPLIBRE_EFFECTS_COMPARISON.md`) were
+measured with `BENCH_ONLY=redraw node scripts/bench_maplibre_client.js --gpu --variant X`: a
+synchronous redraw of every canvas, waited for on the GPU, median of 30 frames after 10 warm-up
+frames, at MapLibre z15 and z17, 1280×800, DPR 1, M1.
+
+**Measuring note.** Chrome's `gl.finish()` does not wait for the GPU on the Metal backend: it returns
+once the commands are handed to the GPU process, which queues about 20 frames before it blocks.
+Timed that way, the first 20 synchronous frames of C and D looked like 5–10 ms and the later ones
+like 45–65 ms (the earlier "bimodal" D numbers). The benchmark now ends every frame with a 1×1
+`readPixels`, which really waits; it costs about 5 ms of its own on this machine, included in every
+number below. `BENCH_ONLY=profile` adds GL-call counts per frame and a per-layer timing (each
+drawing layer synced on its own) that ranks layers; `EXT_disjoint_timer_query_webgl2` is unusable
+here (it reports whole command buffers).
+
+Milliseconds per frame, GPU-synced (the ~5 ms readback included); before = the state of 2026-10-09
+measured the same way at Hermannplatz:
+
+| | Werbellinstr. z15 | Werbellinstr. z17 | Hermannplatz z15 | Hermannplatz z17 | before, Hermannplatz z15 / z17 |
+|---|---|---|---|---|---|
+| A today | 13.7 | 13.2 | 19.5 | 12.1 | – |
+| B stock emulation | 14.7 | 13.9 | 21.3 | 12.6 | – |
+| C custom layers | 13.3 | 12.5 | 17.5 | 11.8 | 60 / 48 |
+| D patched renderer | 25.0 | 20.5 | 28.5 | 16.2 | 96 / 70 |
+
+What changed (commit "Speed up the C and D effect variants"):
+
+- Both blur shaders ran a fixed 97-iteration loop per pixel whatever the blur; the loop bound is
+  now a uniform (3 sigma), and blurs with sigma above 3 texels run on a 1/2 … 1/16 target.
+- Every pass is scissored to the effect's screen rectangle (C: the triangulated geometry's bounding
+  box; D: the bounding box of the bucket's vertices per tile, computed once from the uploaded
+  arrays), grown by the blur's reach and the shadow offset. Small features (shelters, toilets,
+  fountains, piers) cost a few pixels instead of five full-screen passes.
+- C drew the silhouette twice (offset and unoffset); it draws it once and applies the offset in
+  the composite. C also read six GL state parameters per effect (synchronous round trips); it
+  assumes the canvas target now (no terrain).
+- D no longer re-renders the tile clipping masks after every composite (the main target's stencil
+  is untouched, so its bookkeeping is saved and restored), and tells the driver which attachments
+  it need not keep.
+- C re-triangulated every effect after every pan (150–290 ms on the first frame after `moveend`).
+  It now rebuilds only when a tile arrived, the tile zoom changed or the view left the tiles of the
+  last build, shares one unfiltered `querySourceFeatures` per source layer between the effects
+  (filters are evaluated in `web/effects/index.js`), and waits until all tiles are loaded. A
+  rebuild after a pan of a viewport width costs ~15 ms at z17 and 50–70 ms at z15; small pans none.
+
+What remains: D composites 22 layers at z17 and 44 at z15 at Hermannplatz (the 14 effects plus the
+layers whose QGIS opacity or blend mode it reproduces exactly); each full-screen composite is a
+scratch clear, a draw, up to two blur passes and one or two composite passes, about 0.3 ms on the
+M1. C's style approximates those opacity and blend layers per feature, as A does, so it only pays
+for the effects. Lower resolutions for the blur were tried and rejected: no measurable gain and a
+wider calibrated building shadow at z19.
+
+With the display cap back on (the full benchmark, `--variant c|d --runs 2`): C and D pan at z17 and
+zoom z16→18 at 60 fps, p95 16.8 ms, no frame over 50 ms (the 2026-10-09 runs had C at 11 fps and
+D at 2 fps). Cold first draw 1.5–2.3 s, as for A.
+
+Software GL (SwiftShader), Hermannplatz z15 / z17, the same measurement: A 754 / 435 ms, B 592 / 370,
+C 831 / 442, D 1231 / 668. Nothing is usable without a GPU, as before.
 
 ## Against the raster tiles
 
