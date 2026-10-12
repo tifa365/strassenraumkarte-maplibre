@@ -45,18 +45,18 @@
         "source": "building_parts_dissolved_height",
         "sourceLayer": "building_parts_dissolved_height",
         "filter": null,
-        "blur_m": 1.218249375647195,
-        "distance_m": 0.6091246878235975,
+        "blur_m": 1.5,
+        "distance_m": 0.2,
         "angle": 40.0,
         "color": [
           0.13725490196078433,
           0.13725490196078433,
           0.13725490196078433
         ],
-        "opacity": 0.4,
+        "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.9,
         "keys": {
           "building_parts_dissolved_height|*|0|dropShadow": "approx"
         }
@@ -120,7 +120,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|chimney|0|dropShadow": "native"
         },
@@ -185,7 +185,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|chimney|0|dropShadow": "native"
         },
@@ -250,7 +250,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|chimney|0|dropShadow": "native"
         },
@@ -315,7 +315,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|chimney|0|dropShadow": "native"
         },
@@ -380,7 +380,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|chimney|0|dropShadow": "native"
         },
@@ -445,7 +445,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|chimney|0|dropShadow": "native"
         },
@@ -510,7 +510,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|toilets|0|dropShadow": "native"
         },
@@ -575,7 +575,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|toilets|0|dropShadow": "native"
         },
@@ -640,7 +640,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|toilets|0|dropShadow": "native"
         },
@@ -705,7 +705,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|toilets|0|dropShadow": "native"
         },
@@ -770,7 +770,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|toilets|0|dropShadow": "native"
         },
@@ -835,7 +835,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|toilets|0|dropShadow": "native"
         },
@@ -900,7 +900,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|waste_disposal|0|dropShadow": "native"
         },
@@ -965,7 +965,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|waste_disposal|0|dropShadow": "native"
         },
@@ -1030,7 +1030,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|waste_disposal|0|dropShadow": "native"
         },
@@ -1095,7 +1095,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|waste_disposal|0|dropShadow": "native"
         },
@@ -1160,7 +1160,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|waste_disposal|0|dropShadow": "native"
         },
@@ -1225,7 +1225,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|waste_disposal|0|dropShadow": "native"
         },
@@ -1290,7 +1290,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|recycling|0|dropShadow": "native"
         },
@@ -1355,7 +1355,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|recycling|0|dropShadow": "native"
         },
@@ -1420,7 +1420,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|recycling|0|dropShadow": "native"
         },
@@ -1485,7 +1485,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|recycling|0|dropShadow": "native"
         },
@@ -1550,7 +1550,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|recycling|0|dropShadow": "native"
         },
@@ -1615,7 +1615,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (middleground)|recycling|0|dropShadow": "native"
         },
@@ -1691,7 +1691,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|mast|0|dropShadow": "native"
         },
@@ -1767,7 +1767,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|mast|0|dropShadow": "native"
         },
@@ -1843,7 +1843,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|mast|0|dropShadow": "native"
         },
@@ -1919,7 +1919,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|mast|0|dropShadow": "native"
         },
@@ -1995,7 +1995,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|mast|0|dropShadow": "native"
         },
@@ -2071,7 +2071,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|mast|0|dropShadow": "native"
         },
@@ -2147,7 +2147,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|shelter|0|dropShadow": "native"
         },
@@ -2223,7 +2223,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|shelter|0|dropShadow": "native"
         },
@@ -2299,7 +2299,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|shelter|0|dropShadow": "native"
         },
@@ -2375,7 +2375,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|shelter|0|dropShadow": "native"
         },
@@ -2451,7 +2451,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|shelter|0|dropShadow": "native"
         },
@@ -2527,7 +2527,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|shelter|0|dropShadow": "native"
         },
@@ -2603,7 +2603,7 @@
         "opacity": 0.2,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|pier|0|dropShadow": "native"
         },
@@ -2679,7 +2679,7 @@
         "opacity": 0.2,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|pier|0|dropShadow": "native"
         },
@@ -2755,7 +2755,7 @@
         "opacity": 0.2,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|pier|0|dropShadow": "native"
         },
@@ -2831,7 +2831,7 @@
         "opacity": 0.2,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|pier|0|dropShadow": "native"
         },
@@ -2907,7 +2907,7 @@
         "opacity": 0.2,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|pier|0|dropShadow": "native"
         },
@@ -2983,7 +2983,7 @@
         "opacity": 0.2,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|pier|0|dropShadow": "native"
         },
@@ -3059,7 +3059,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|fountain|0|innerShadow": "native"
         },
@@ -3135,7 +3135,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|fountain|0|innerShadow": "native"
         },
@@ -3211,7 +3211,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|fountain|0|innerShadow": "native"
         },
@@ -3287,7 +3287,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|fountain|0|innerShadow": "native"
         },
@@ -3363,7 +3363,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|fountain|0|innerShadow": "native"
         },
@@ -3439,7 +3439,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "feature_polygon (background)|fountain|0|innerShadow": "native"
         },
@@ -3470,7 +3470,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|forest|0|dropShadow": "native"
         }
@@ -3530,7 +3530,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|wood|0|dropShadow": "native"
         }
@@ -3590,7 +3590,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|trees|0|dropShadow": "native"
         }
@@ -3650,7 +3650,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|shrub|0|dropShadow": "native"
         }
@@ -3710,7 +3710,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|shrubbery|0|dropShadow": "native"
         }
@@ -3770,7 +3770,7 @@
         "opacity": 0.1,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|tundra|0|dropShadow": "native"
         }
@@ -3860,7 +3860,7 @@
         "opacity": 1.0,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "landuse|swimming_pool|0|innerShadow": "native"
         }
@@ -3890,7 +3890,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "scrub (width shade)|scrub|0|dropShadow": "native"
         }
@@ -3965,7 +3965,7 @@
         "opacity": 0.2,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "sandpit|renderer|innerShadow": "native"
         },
@@ -4011,7 +4011,7 @@
         "opacity": 0.2,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "sandpit|renderer|innerShadow": "native"
         },
@@ -4057,7 +4057,7 @@
         "opacity": 0.2,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "sandpit|renderer|innerShadow": "native"
         },
@@ -4103,7 +4103,7 @@
         "opacity": 0.2,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "sandpit|renderer|innerShadow": "native"
         },
@@ -4149,7 +4149,7 @@
         "opacity": 0.2,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "sandpit|renderer|innerShadow": "native"
         },
@@ -4195,7 +4195,7 @@
         "opacity": 0.2,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "sandpit|renderer|innerShadow": "native"
         },
@@ -4230,7 +4230,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "bridge_shade|renderer|dropShadow": "native"
         },
@@ -4265,7 +4265,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "bridge_shade|renderer|dropShadow": "native"
         },
@@ -4300,7 +4300,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "bridge_shade|renderer|dropShadow": "native"
         },
@@ -4335,7 +4335,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "bridge_shade|renderer|dropShadow": "native"
         },
@@ -4370,7 +4370,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "bridge_shade|renderer|dropShadow": "native"
         },
@@ -4405,7 +4405,7 @@
         "opacity": 0.33,
         "inner": false,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "bridge_shade|renderer|dropShadow": "native"
         },
@@ -4503,7 +4503,7 @@
         "opacity": 0.67,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "z14|renderer|innerShadow": "native",
           "z15|renderer|innerShadow": "native",
@@ -4644,7 +4644,7 @@
         "opacity": 0.67,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "z14|renderer|innerShadow": "native",
           "z15|renderer|innerShadow": "native",
@@ -4785,7 +4785,7 @@
         "opacity": 0.67,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "z14|renderer|innerShadow": "native",
           "z15|renderer|innerShadow": "native",
@@ -4926,7 +4926,7 @@
         "opacity": 0.67,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "z14|renderer|innerShadow": "native",
           "z15|renderer|innerShadow": "native",
@@ -5067,7 +5067,7 @@
         "opacity": 0.67,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "z14|renderer|innerShadow": "native",
           "z15|renderer|innerShadow": "native",
@@ -5208,7 +5208,7 @@
         "opacity": 0.67,
         "inner": true,
         "blend": "multiply",
-        "spread_m": 0,
+        "spread_m": 0.0,
         "keys": {
           "z14|renderer|innerShadow": "native",
           "z15|renderer|innerShadow": "native",
@@ -176011,8 +176011,11 @@
       "source": "building_parts_dissolved_height",
       "source-layer": "building_parts_dissolved_height",
       "paint": {
-        "fill-color": "#cacaca",
+        "fill-color": "#c2c2c2",
         "fill-opacity": 1
+      },
+      "metadata": {
+        "strassenraumkarte:colour-note": "QGIS fills buildings #cacaca at symbol alpha 0.7 over their own drop shadow; that renders as 194 grey (scripts/measure_shadow_profile.py, Hermannplatz). The original 2024 tiles show 202."
       }
     },
     {

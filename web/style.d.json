@@ -184771,12 +184771,12 @@
       "source": "building_parts_dissolved_height",
       "source-layer": "building_parts_dissolved_height",
       "paint": {
-        "fill-color": "#cacaca",
+        "fill-color": "#c2c2c2",
         "fill-opacity": 1,
         "fill-layer-draw-source": false,
         "fill-layer-shadow-mode": "drop",
         "fill-layer-shadow-color": "#232323",
-        "fill-layer-shadow-opacity": 0.4,
+        "fill-layer-shadow-opacity": 0.1,
         "fill-layer-shadow-blur": [
           "interpolate",
           [
@@ -184787,11 +184787,25 @@
             "zoom"
           ],
           14,
-          0.4189,
+          0.51577,
           19,
-          13.40464
+          16.5048
         ],
         "fill-layer-shadow-blend": "multiply",
+        "fill-layer-shadow-spread": [
+          "interpolate",
+          [
+            "exponential",
+            2
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0.30946,
+          19,
+          9.90288
+        ],
         "fill-layer-shadow-translate": [
           "interpolate",
           [
@@ -184805,16 +184819,16 @@
           [
             "literal",
             [
-              0.13463,
-              -0.16045
+              0.0442,
+              -0.05268
             ]
           ],
           19,
           [
             "literal",
             [
-              4.30817,
-              -5.13428
+              1.41454,
+              -1.68579
             ]
           ]
         ]
@@ -184834,8 +184848,11 @@
       "source": "building_parts_dissolved_height",
       "source-layer": "building_parts_dissolved_height",
       "paint": {
-        "fill-color": "#cacaca",
+        "fill-color": "#c2c2c2",
         "fill-opacity": 1
+      },
+      "metadata": {
+        "strassenraumkarte:colour-note": "QGIS fills buildings #cacaca at symbol alpha 0.7 over their own drop shadow; that renders as 194 grey (scripts/measure_shadow_profile.py, Hermannplatz). The original 2024 tiles show 202."
       }
     },
     {

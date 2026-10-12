@@ -51,6 +51,24 @@ FLATTENED_OPACITY = {"tree crown|opacity", "parking cars|opacity", "trunk|opacit
 
 # ---------------------------------------------------------------- catalogue and units
 
+# What QGIS draws for an effect is not what its parameters say. The building drop shadow (blur 2,
+# distance 1 map units, opacity 0.4, under a fill with symbol alpha 0.7) measured on QGIS 4.2.1
+# renders of Hermannplatz at z19 (scripts/measure_shadow_profile.py --fit): a silhouette blurred with
+# sigma 0.8 m, pushed out so that its 50 % line lies 1.0 m outside the wall (gain 4.4 in our shadow
+# model: alpha = min(1, gain x blurred)), offset only 0.2 m to the north-east, at an effective
+# opacity of 0.10 (Multiply). The entries below replace the catalogue's values for the renderers
+# (blur = 2 sigma, spread = (gain - 1) sigma / 2), in map units like the catalogue, trimmed once
+# against captures of the three variants (same script, same block). Measured for buildings only;
+# whether QGIS's other drop shadows deviate the same way is not known.
+MERCATOR_SCALE = 1.6417  # map units per ground metre (effects.py)
+CALIBRATED: dict[str, dict[str, Any]] = {
+    "building_parts_dissolved_height|*|0|dropShadow": {
+        "blur": 1.5 * MERCATOR_SCALE, "spread": 0.9 * MERCATOR_SCALE, "distance": 0.2 * MERCATOR_SCALE,
+        "angle": 40.0, "opacity": 0.10,
+    },
+}
+
+
 class Catalogue:
     def __init__(self, path: Path) -> None:
         data = json.loads(path.read_text())
@@ -64,11 +82,25 @@ class Catalogue:
             for burst in entry["shapeburst"]:
                 self.effects[burst["key"]] = burst
         self.keys = {k for entry in data["entries"] for k in entry["keys"]}
+        for key, measured in CALIBRATED.items():
+            self.effects[key] = {**self.effects[key], **measured, "calibrated": True}
 
     def __getitem__(self, key: str) -> dict[str, Any]:
         if key not in self.effects:
             raise KeyError(f"not in catalogue: {key}")
         return self.effects[key]
+
+
+def _erfc_inv(y: float) -> float:
+    """Inverse of erfc on (0, 2) by bisection (no scipy here)."""
+    lo, hi = -6.0, 6.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if math.erfc(mid) > y:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
 
 
 def px(value: float, unit: str) -> Any:
@@ -274,6 +306,28 @@ class Builder:
         else:
             raise ValueError(kind)
 
+    def calibrated_building_shadow_line(self) -> None:
+        """A's building-shadow line (effects.py) with the measured QGIS profile (CALIBRATED).
+
+        MapLibre's line-blur ramps alpha from 0 at the edge to 1 `blur` px inward, so a line of width w
+        centred on the outline is solid out to w/2 - blur and fades to nothing at w/2: the 50 % line
+        sits at w/2 - blur/2. QGIS: solid to 0.6 m, 50 % at 1.0 m, gone by 1.6 m.
+        """
+        measured = self.cat["building_parts_dissolved_height|*|0|dropShadow"]
+        sigma_m = _metres(measured["blur"]) / 2
+        gain = 1 + 2 * _metres(measured["spread"]) / sigma_m
+        # alpha = min(1, gain x 0.5 erfc(d / (sigma sqrt 2))): solid where erfc >= 2 / gain, faint below 0.2 / gain
+        solid_m = sigma_m * math.sqrt(2) * _erfc_inv(2 / gain)
+        zero_m = sigma_m * math.sqrt(2) * _erfc_inv(0.2 / gain)
+        for layer in self.style["layers"]:
+            if effect_tags.base_id(layer) == "building-shadow":
+                layer["paint"].update({
+                    "line-opacity": round(measured["opacity"], 4),
+                    "line-width": _scaled(2 * zero_m), "line-blur": _scaled(zero_m - solid_m),
+                    "line-translate": _translate(_metres(measured["distance"]), measured["angle"]),
+                    "line-translate-anchor": "map",
+                })
+
     def line_shadow(self, key: str, base: str, extra_filter: Any = None) -> None:
         effect = self.cat[key]
         unit = effect.get("blur_unit", "MapUnit")
@@ -417,6 +471,7 @@ class Builder:
         c = ["get", "class"]
         self.native_layer_opacity()
         self.multiply_sprites()
+        self.calibrated_building_shadow_line()
         # lines
         for base in ("feature-way-pier", "feature-way-lines", "feature-way-bus-platform"):
             self.line_shadow("feature_way (background)|renderer|dropShadow", base)
@@ -752,7 +807,7 @@ class BuilderC(Builder):
                 "distance_m": _metres(effect.get("distance", 0)) if effect.get("distance_unit", "MapUnit") == "MapUnit" else 0,
                 "angle": effect.get("angle", 0), "color": rgb, "opacity": effect.get("opacity", 1), "inner": inner,
                 "blend": "normal" if effect["type"].endswith("Glow") else "multiply",
-                "spread_m": _metres(effect.get("spread", 0)) if effect["type"].endswith("Glow") else 0,
+                "spread_m": _metres(effect.get("spread", 0)),
                 "keys": {key: fidelity},
             }
             if unit == "MM":

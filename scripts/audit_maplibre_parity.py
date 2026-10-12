@@ -1768,12 +1768,13 @@ def audit(args: argparse.Namespace) -> int:
         errors.append("feature fountain RasterFill prototype drifted")
     verified_non_native.add(("feature_polygon", "feature_polygon (background)", "RasterFill"))
 
-    # Measured against the original tiles (tiles.osm-berlin.org/strassenraumkarte):
-    # buildings render as exactly #cacaca (202) there. The QGIS XML says alpha 0.7
-    # (which would give 212 without the layer effect stack), so MapLibre, which
-    # has no layer effects, uses the opaque colour. "building_shade" and
+    # The QGIS XML says #cacaca at symbol alpha 0.7, drawn over the fill's own drop
+    # shadow; QGIS 4.2.1 renders building interiors as exactly 194 grey (measured with
+    # scripts/measure_shadow_profile.py on Hermannplatz; the 2024 original tiles show
+    # 202). MapLibre draws that composited colour opaque. "building_shade" and
     # "roof shape" are unchecked in the project and are intentionally not ported.
     measured_opacity_override = {"building-fill": 1.0}
+    measured_color_override = {"building-fill": (194, 194, 194, 1.0)}
     for maplibre_id, qgis_name, table in (
         ("building-fill", "building_parts_dissolved_height", "building_parts_dissolved_height"),
         ("water-fill", "water body", "water_body_dissolved"),
@@ -1782,6 +1783,7 @@ def audit(args: argparse.Namespace) -> int:
             find_map_layer(root, qgis_name, table)
         )
         expected_opacity = measured_opacity_override.get(maplibre_id, expected_opacity)
+        expected_color = measured_color_override.get(maplibre_id, expected_color)
         layer = style_layer(style, maplibre_id)
         actual_color = layer["paint"].get("fill-color")
         actual_opacity = layer["paint"].get("fill-opacity", 1)

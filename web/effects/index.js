@@ -188,9 +188,13 @@ class EffectLayer {
     if ((spec.minzoom !== undefined && zoom < spec.minzoom) || (spec.maxzoom !== undefined && zoom >= spec.maxzoom)) return;
     if (this.dirty) this.rebuild();
     if (!this.count) return;
-    // MapLibre's target (the canvas, or a terrain texture) and viewport, restored before compositing
+    // MapLibre's target (the canvas, or a terrain texture), viewport and depth state, restored before
+    // compositing: the composite keeps MapLibre's depth test so that opaque layers above this one
+    // (the building fill over its own shadow) still cover it, as they were drawn in the opaque pass.
     const mapFbo = gl.getParameter(gl.FRAMEBUFFER_BINDING);
     const mapViewport = gl.getParameter(gl.VIEWPORT);
+    const depth = {enabled: gl.isEnabled(gl.DEPTH_TEST), func: gl.getParameter(gl.DEPTH_FUNC),
+      range: gl.getParameter(gl.DEPTH_RANGE), mask: gl.getParameter(gl.DEPTH_WRITEMASK)};
     const {width, height} = gl.canvas;
     const ratio = width / this.map.getCanvas().clientWidth;
     // ground metres -> px at this zoom and latitude (512 px tiles)
@@ -207,9 +211,10 @@ class EffectLayer {
     const scale = sigma > 12 ? 0.25 : sigma > 4 ? 0.5 : 1;
     const w = Math.max(1, Math.ceil(width * scale)), h = Math.max(1, Math.ceil(height * scale));
     const t = targets(gl, w, h);
-    // origin folded into the float64 matrix: vertices stay small
+    // origin folded into the float64 matrix: vertices stay small. mainMatrix maps mercator [0, 1]
+    // coordinates; modelViewProjectionMatrix maps world pixels in MapLibre >= 5 and draws nothing here.
     const translate = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, this.origin[0], this.origin[1], 0, 1]);
-    const matrix = multiply(options.modelViewProjectionMatrix, translate);
+    const matrix = multiply(options.defaultProjectionData?.mainMatrix || options.modelViewProjectionMatrix, translate);
     // offset: compass bearing (clockwise from north) in ground metres -> mercator units
     const metre = 1 / (EARTH * Math.cos(lat * Math.PI / 180));
     const angle = (spec.angle || 0) * Math.PI / 180;
@@ -257,7 +262,9 @@ class EffectLayer {
     // premultiplied output: Multiply = dst * src + dst * (1 - srcA); normal = src + dst * (1 - srcA)
     if (spec.blend === 'multiply') gl.blendFunc(gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA);
     else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST);
+    if (depth.enabled) gl.enable(gl.DEPTH_TEST); else gl.disable(gl.DEPTH_TEST);
+    gl.depthFunc(depth.func); gl.depthRange(depth.range[0], depth.range[1]); gl.depthMask(depth.mask);
+    gl.disable(gl.STENCIL_TEST);
     gl.activeTexture(gl.TEXTURE0);
     this.drawQuad(gl);
   }

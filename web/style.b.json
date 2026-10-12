@@ -183254,7 +183254,7 @@
       },
       "paint": {
         "line-color": "#232323",
-        "line-opacity": 0.3,
+        "line-opacity": 0.1,
         "line-width": [
           "interpolate",
           [
@@ -183265,9 +183265,9 @@
             "zoom"
           ],
           14,
-          0.83779,
+          0.97456,
           19,
-          26.80928
+          31.18598
         ],
         "line-blur": [
           "interpolate",
@@ -183279,9 +183279,9 @@
             "zoom"
           ],
           14,
-          0.83779,
+          0.34766,
           19,
-          26.80928
+          11.12518
         ],
         "line-translate": [
           "interpolate",
@@ -183296,16 +183296,16 @@
           [
             "literal",
             [
-              0.13463,
-              -0.16045
+              0.0442,
+              -0.05268
             ]
           ],
           19,
           [
             "literal",
             [
-              4.30817,
-              -5.13428
+              1.41454,
+              -1.68579
             ]
           ]
         ],
@@ -183324,8 +183324,11 @@
       "source": "building_parts_dissolved_height",
       "source-layer": "building_parts_dissolved_height",
       "paint": {
-        "fill-color": "#cacaca",
+        "fill-color": "#c2c2c2",
         "fill-opacity": 1
+      },
+      "metadata": {
+        "strassenraumkarte:colour-note": "QGIS fills buildings #cacaca at symbol alpha 0.7 over their own drop shadow; that renders as 194 grey (scripts/measure_shadow_profile.py, Hermannplatz). The original 2024 tiles show 202."
       }
     },
     {
