@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Straßenraumkarte: B vs C vs D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* One column of plates. Each plate: a swipe comparison of two renders with a zoomable view and an ink layer for notes. */
+:root{
+  --bg:#f3f4f1; --paper:#ffffff; --ink:#22261f; --muted:#5d6458; --rule:#d5d9cf; --accent:#2f6b4f; --mark:#e5322d;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#161915;--paper:#1f231e;--ink:#e6e9e1;--muted:#a3ab9c;--rule:#353b32;--accent:#7fc4a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161915;--paper:#1f231e;--ink:#e6e9e1;--muted:#a3ab9c;--rule:#353b32;--accent:#7fc4a0;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);margin:0}
+.wrap{padding-inline:clamp(16px,2vw,32px);padding-block:28px 56px;display:grid;gap:36px}
+header{display:grid;gap:12px}
+.eyebrow{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:600 clamp(28px,4.4vw,44px)/1.08 var(--display);margin:0;text-wrap:balance}
+.lede{margin:0;max-width:80ch;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:4px 0 0;padding:0;list-style:none;font:13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.facts b{color:var(--ink);font-weight:400}
+.badge{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;font:700 .95em var(--display);color:#fff;margin-right:.4em}
+.b-b{background:#2a6fb5}.b-c{background:#c0602a}.b-d{background:#7a3fa0}.b-qgis{background:#444}
+figure{margin:0;display:grid;gap:8px}
+figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:14px;color:var(--muted)}
+figcaption strong{font:600 18px var(--display);color:var(--ink)}
+.zoom{font:12px var(--mono);border:1px solid var(--rule);padding:1px 6px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input[type=range]{flex:1 1 220px;accent-color:var(--accent)}
+.pairs button,.tools button{font:600 15px var(--display);padding:6px 12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pairs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.tools button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tools button.send{margin-left:auto;background:var(--mark);color:#fff;border-color:var(--mark)}
+.tools .status{font:13px var(--mono);color:var(--muted)}
+.tools kbd{font:12px var(--mono);opacity:.7}
+.plate{background:var(--paper);border:1px solid var(--rule);padding:10px}
+.cmp{position:relative;overflow:hidden;user-select:none;touch-action:none;width:100%;height:clamp(280px,56vh,620px);background:#ddd}
+.cmp .pane{position:absolute;inset:0;overflow:hidden}
+.cmp .pane.l{clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0)}
+.cmp .pane img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;image-rendering:auto;pointer-events:none}
+.cmp canvas.ink{position:absolute;inset:0;width:100%;height:100%}
+.cmp .divider{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+.cmp .tag{position:absolute;top:8px;font:600 20px var(--display);letter-spacing:.06em;text-transform:uppercase;background:rgba(20,24,19,.72);color:#fff;padding:4px 12px;border-left:6px solid var(--k,#444);pointer-events:none}
+.cmp .tag.l{left:8px}.cmp .tag.r{right:8px}
+.cmp[data-tool=divider]{cursor:col-resize}.cmp[data-tool=hand]{cursor:grab}.cmp[data-tool=pen]{cursor:crosshair}.cmp[data-tool=mark]{cursor:cell}.cmp[data-tool=text]{cursor:text}
+.grid{display:grid;grid-template-columns:1fr;gap:36px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Berlin · QGIS effects in MapLibre</div>
+  <h1>Compare the three styles: <span class="badge b-b">B</span>stock emulation · <span class="badge b-c">C</span>custom layers · <span class="badge b-d">D</span>patched renderer</h1>
+  <p class="lede">Pick a pair and drag the divider. Zoom with <b>+</b>/<b>−</b> (or double-click), move the view with the hand, then draw, number or write on the plate and press <b>Send to Claude</b>: the plate with your marks is stored for the next step. Labels are left out everywhere.</p>
+  <ul class="facts" id="facts"></ul>
+</header>
+<div class="grid" id="pairs"></div>
+<footer>Map data © OpenStreetMap contributors (ODbL). QGIS 4.2.1 reference with effects, label-free copy of the project. Notes are saved by scripts/compare_server.py into .cache/compare/notes/.</footer>
+</div>
+<script>
+const host = document.getElementById('pairs');
+const NAMES = {qgis: 'QGIS (reference)', b: 'B · stock emulation', c: 'C · custom layers', d: 'D · patched renderer'};
+const COLORS = {qgis: '#444', b: '#2a6fb5', c: '#c0602a', d: '#7a3fa0'};
+const PAIRS = [['b', 'c'], ['c', 'd'], ['b', 'd'], ['qgis', 'b'], ['qgis', 'c'], ['qgis', 'd']];
+const TOOLS = [['divider', '⇔', 'divider'], ['hand', '✋', 'move'], ['pen', '✎', 'draw'], ['mark', '①', 'number'], ['text', 'T', 'text']];
+const pretty = id => id.startsWith('area-') ? `Area ${id.slice(5).replace('-', ', ')}` : id.replace(/-z(\d+)$/, ' ($1)').replace(/^./, c => c.toUpperCase());
+const letter = k => k === 'qgis' ? 'Q' : k.toUpperCase();
+window.__plates = [];
+
+class Plate {
+  constructor(blockId, b, pairs) {
+    this.blockId = blockId; this.b = b; this.pairs = pairs;
+    this.iw = b.nx * 256; this.ih = b.ny * 256;
+    this.k = 1; this.tx = 0; this.ty = 0;   // view: screen = base * k + t, base fits the width
+    this.items = []; this.tool = 'divider'; this.pos = 50;
+    const fig = this.fig = document.createElement('figure');
+    fig.innerHTML = `
+      <figcaption><strong>${pretty(blockId)}</strong><span><span class="zoom">z${b.z}</span> ${b.items ? 'shows: ' + b.items.join(', ') : ''}</span></figcaption>
+      <div class="row pairs">${pairs.map(([l, r], i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><span class="badge b-${l}">${letter(l)}</span>|<span class="badge b-${r}" style="margin:0 0 0 .4em">${letter(r)}</span></button>`).join('')}
+        <input type="range" min="0" max="100" value="50" aria-label="Divider position"></div>
+      <div class="row tools">
+        <button type="button" data-zoom="1">+</button><button type="button" data-zoom="-1">−</button><button type="button" data-zoom="0" title="fit">⟲</button>
+        ${TOOLS.map(([t, icon, label]) => `<button type="button" data-tool="${t}" aria-pressed="${t === 'divider'}">${icon} ${label}</button>`).join('')}
+        <button type="button" data-undo>↶ undo</button><button type="button" data-clear>✕ clear</button>
+        <button type="button" class="send" data-send>Send to Claude</button><span class="status"></span></div>
+      <div class="plate"><div class="cmp" data-tool="divider" style="--pos:50%">
+        <div class="pane r"><img alt=""></div><div class="pane l"><img alt=""></div>
+        <canvas class="ink"></canvas>
+        <div class="divider"></div><span class="tag l"></span><span class="tag r"></span>
+      </div></div>`;
+    host.appendChild(fig);
+    this.cmp = fig.querySelector('.cmp'); this.canvas = fig.querySelector('canvas'); this.range = fig.querySelector('input');
+    this.imgL = fig.querySelector('.pane.l img'); this.imgR = fig.querySelector('.pane.r img');
+    this.status = fig.querySelector('.status');
+    this.showPair(0);
+    fig.querySelectorAll('.pairs button').forEach(x => x.addEventListener('click', () => this.showPair(+x.dataset.i)));
+    fig.querySelectorAll('[data-tool]').forEach(x => x.addEventListener('click', () => this.setTool(x.dataset.tool)));
+    fig.querySelectorAll('[data-zoom]').forEach(x => x.addEventListener('click', () => {
+      const z = +x.dataset.zoom;
+      if (z === 0) this.fit(); else this.zoomAt(this.W / 2, this.H / 2, z > 0 ? 1.6 : 1 / 1.6);
+    }));
+    fig.querySelector('[data-undo]').addEventListener('click', () => { this.items.pop(); this.draw(); });
+    fig.querySelector('[data-clear]').addEventListener('click', () => { this.items = []; this.draw(); });
+    fig.querySelector('[data-send]').addEventListener('click', () => this.send());
+    this.range.addEventListener('input', () => this.setPos(+this.range.value));
+    this.cmp.addEventListener('dblclick', e => { const p = this.local(e); this.zoomAt(p.x, p.y, 1.6); });
+    this.cmp.addEventListener('pointerdown', e => this.down(e));
+    this.cmp.addEventListener('pointermove', e => this.move(e));
+    this.cmp.addEventListener('pointerup', e => this.up(e));
+    this.cmp.addEventListener('pointercancel', e => this.up(e));
+    new ResizeObserver(() => this.fit(true)).observe(this.cmp);
+    this.fit();
+  }
+  get W() { return this.cmp.clientWidth; }
+  get H() { return this.cmp.clientHeight; }
+  get s0() { return this.W / this.iw; }   // base scale: image width fits the plate
+  local(e) { const r = this.cmp.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
+  toImage(p) { const s = this.s0 * this.k; return [(p.x - this.tx) / s, (p.y - this.ty) / s]; }
+  toScreen([ix, iy]) { const s = this.s0 * this.k; return [this.tx + ix * s, this.ty + iy * s]; }
+
+  showPair(i) {
+    this.pair = this.pairs[i];
+    const [l, r] = this.pair;
+    this.imgL.src = this.b.images[l]; this.imgR.src = this.b.images[r];
+    for (const [sel, key] of [['.tag.l', l], ['.tag.r', r]]) {
+      const t = this.fig.querySelector(sel); t.textContent = NAMES[key]; t.style.setProperty('--k', COLORS[key]);
+    }
+    this.fig.querySelectorAll('.pairs button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.i === i)));
+  }
+  setTool(t) {
+    this.tool = t; this.cmp.dataset.tool = t;
+    this.fig.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tool === t)));
+  }
+  setPos(v) { this.pos = v; this.cmp.style.setProperty('--pos', v + '%'); this.range.value = v; }
+  fit(keep = false) {
+    // keep: a resize; hold the zoom factor, re-centre
+    if (!keep) this.k = 1;
+    const s = this.s0 * this.k;
+    this.tx = (this.W - this.iw * s) / 2; this.ty = (this.H - this.ih * s) / 2;
+    this.clampView(); this.apply();
+  }
+  clampView() {
+    const s = this.s0 * this.k, w = this.iw * s, h = this.ih * s;
+    // the image may not leave a gap at a plate edge unless it is smaller than the plate (then it is centred)
+    this.tx = w <= this.W ? (this.W - w) / 2 : Math.min(0, Math.max(this.W - w, this.tx));
+    this.ty = h <= this.H ? (this.H - h) / 2 : Math.min(0, Math.max(this.H - h, this.ty));
+  }
+  zoomAt(x, y, f) {
+    const k2 = Math.min(8, Math.max(1, this.k * f)); f = k2 / this.k;
+    this.tx = x - (x - this.tx) * f; this.ty = y - (y - this.ty) * f; this.k = k2;
+    this.clampView(); this.apply();
+  }
+  apply() {
+    const s = this.s0 * this.k;
+    for (const img of [this.imgL, this.imgR]) {
+      img.style.width = this.iw + 'px'; img.style.height = this.ih + 'px';
+      img.style.transform = `translate(${this.tx}px,${this.ty}px) scale(${s})`;
+    }
+    this.draw();
+  }
+  down(e) {
+    this.cmp.setPointerCapture(e.pointerId);
+    const p = this.local(e); this.drag = {x: p.x, y: p.y, tx: this.tx, ty: this.ty};
+    if (this.tool === 'divider') this.setPos(Math.max(0, Math.min(100, p.x / this.W * 100)).toFixed(1));
+    else if (this.tool === 'pen') { this.items.push({type: 'pen', pts: [this.toImage(p)]}); this.draw(); }
+    else if (this.tool === 'mark') { const n = this.items.filter(i => i.type === 'mark').length + 1; this.items.push({type: 'mark', at: this.toImage(p), n}); this.draw(); }
+    else if (this.tool === 'text') {
+      const text = prompt('Text for this spot:'); if (text) this.items.push({type: 'text', at: this.toImage(p), text}); this.draw();
+    }
+  }
+  move(e) {
+    if (!this.drag) return;
+    const p = this.local(e);
+    if (this.tool === 'divider') this.setPos(Math.max(0, Math.min(100, p.x / this.W * 100)).toFixed(1));
+    else if (this.tool === 'hand') { this.tx = this.drag.tx + p.x - this.drag.x; this.ty = this.drag.ty + p.y - this.drag.y; this.clampView(); this.apply(); }
+    else if (this.tool === 'pen') { this.items[this.items.length - 1].pts.push(this.toImage(p)); this.draw(); }
+  }
+  up() { this.drag = null; }
+
+  // Ink in screen space (constant stroke width); positions stored in image pixels so they follow the view.
+  draw(ctx = null, scale = 1) {
+    const own = !ctx;
+    if (own) {
+      const dpr = devicePixelRatio || 1;
+      if (this.canvas.width !== this.W * dpr || this.canvas.height !== this.H * dpr) { this.canvas.width = this.W * dpr; this.canvas.height = this.H * dpr; }
+      ctx = this.canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, this.W, this.H);
+      scale = 1;
+    }
+    ctx.save(); ctx.scale(scale, scale);
+    ctx.strokeStyle = '#e5322d'; ctx.fillStyle = '#e5322d'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.font = '700 16px "Barlow Semi Condensed", "Arial Narrow", sans-serif';
+    for (const it of this.items) {
+      if (it.type === 'pen') {
+        ctx.beginPath(); it.pts.forEach((p, i) => { const [x, y] = this.toScreen(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+      } else if (it.type === 'mark') {
+        const [x, y] = this.toScreen(it.at);
+        ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(229,50,45,.9)'; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(it.n), x, y + 1);
+        ctx.fillStyle = '#e5322d'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      } else if (it.type === 'text') {
+        const [x, y] = this.toScreen(it.at);
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+        const w = ctx.measureText(it.text).width + 10;
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x + 8, y - 20, w, 24);
+        ctx.fillStyle = '#e5322d'; ctx.fillText(it.text, x + 13, y - 3);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Compose the visible plate (both sides, divider, tags, ink) and POST it to the server.
+  async send() {
+    const S = 2, c = document.createElement('canvas'); c.width = this.W * S; c.height = this.H * S;
+    const ctx = c.getContext('2d');
+    const s = this.s0 * this.k * S;
+    const drawSide = (img, x0, x1) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(x0 * S, 0, (x1 - x0) * S, this.H * S); ctx.clip();
+      ctx.drawImage(img, this.tx * S, this.ty * S, this.iw * s, this.ih * s); ctx.restore();
+    };
+    const split = this.W * this.pos / 100;
+    drawSide(this.imgR, split, this.W); drawSide(this.imgL, 0, split);
+    ctx.fillStyle = '#fff'; ctx.fillRect(split * S - S, 0, 2 * S, this.H * S);
+    ctx.font = `600 ${20 * S}px "Barlow Semi Condensed", "Arial Narrow", sans-serif`; ctx.textBaseline = 'top';
+    const tag = (text, key, right) => {
+      const w = ctx.measureText(text).width + 30 * S, x = right ? this.W * S - 8 * S - w : 8 * S;
+      ctx.fillStyle = 'rgba(20,24,19,.72)'; ctx.fillRect(x, 8 * S, w, 32 * S);
+      ctx.fillStyle = COLORS[key]; ctx.fillRect(x, 8 * S, 6 * S, 32 * S);
+      ctx.fillStyle = '#fff'; ctx.fillText(text.toUpperCase(), x + 18 * S, 13 * S);
+    };
+    tag(NAMES[this.pair[0]], this.pair[0], false); tag(NAMES[this.pair[1]], this.pair[1], true);
+    this.draw(ctx, S);
+    const remarks = this.items.filter(i => i.type === 'text').map(i => i.text);
+    const meta = {block: this.blockId, pair: this.pair.join('-'), zoom: this.b.z, view: {k: this.k, tx: this.tx, ty: this.ty, divider: this.pos},
+      marks: this.items.filter(i => i.type === 'mark').length, remarks, time: new Date().toISOString()};
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    this.status.textContent = 'sending…';
+    try {
+      const res = await fetch('/note', {method: 'POST', headers: {'Content-Type': 'image/png', 'X-Note': JSON.stringify(meta)}, body: blob});
+      if (!res.ok) throw new Error(res.statusText);
+      const {saved} = await res.json();
+      this.status.textContent = `saved: ${saved}`;
+    } catch (err) {
+      // no compare_server.py: download instead
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${this.blockId}-${this.pair.join('-')}.png`; a.click();
+      this.status.textContent = `server not reachable (${err.message}); downloaded instead`;
+    }
+  }
+}
+
+fetch('data.json').then(r => r.json()).then(data => {
+  const facts = document.getElementById('facts');
+  for (const [k, v] of Object.entries(data.facts || {})) facts.insertAdjacentHTML('beforeend', `<li>${k} <b>${v}</b></li>`);
+  for (const blockId of data.order) {
+    const b = data.blocks[blockId];
+    if (!['b', 'c', 'd'].every(k => b.images[k])) continue;
+    const pairs = PAIRS.filter(([l, r]) => b.images[l] && b.images[r]);
+    window.__plates.push(new Plate(blockId, b, pairs));
+  }
+});
+</script>
+</body>
+</html>
