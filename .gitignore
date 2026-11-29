@@ -73,3 +73,6 @@ data/munich/*.geojson
 data/munich/.fetched
 # Parkraumwende garage list for the Parkraumkarte (CC BY 4.0, scripts/build_parkraumwende_garages.py)
 web/data/
+
+# static copy of the Parkraumkarte (scripts/build_static_parkraumkarte.py)
+dist/

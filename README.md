@@ -179,6 +179,8 @@ Layers (`data/processing/sql/parkingmap/`, tunables in `params/params_parkingmap
 
 On the page colour means source everywhere: purple = City of Munich, orange = OpenStreetMap, blue = Parkraumwende. The letter is the kind (P, PH, TG). Kerb lines are experimental, off at start and drawn from zoom 16; their submenu offers the city's survey, the OSM calculation or both combined.
 
+**Static copy for a file host (GitHub Pages).** `DB_NAME=strassenraumkarte_muc python3 scripts/build_static_parkraumkarte.py` freezes the pilot area into `dist/parkraumkarte/`: the vector tiles as gzipped files for zoom 12–16 (closer in, the map enlarges the zoom-16 tiles), a style that reads them, the page, the MapLibre build, sprites and disc points. No tile server and no database are needed to serve it. The aerial-image background is left out, because its relay cannot run on a file host. Copy the folder to `docs/parkraumkarte/` on `main` to publish it.
+
 Data: © OpenStreetMap contributors (ODbL); statistics, boundaries and Parkseiten Landeshauptstadt München, opendata.muenchen.de (dl-de/by-2.0); garage list Parkraumwende München, data.parkraumwende.de (CC BY 4.0). See `data/munich/README.md`.
 
 ### Interactive preview
