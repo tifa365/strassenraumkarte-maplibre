@@ -66,3 +66,10 @@ style/*.unlabelled.qgz
 # Raw benchmark corpora (MB-sized CSV/JSON; the summaries next to them are kept)
 render/benchmarks/*/tiles.csv
 render/benchmarks/*/corpus.json
+
+# Munich open data for the Parkraumkarte pilot (dl-de/by-2.0, fetched by data/munich/fetch.sh)
+data/munich/*.csv
+data/munich/*.geojson
+data/munich/.fetched
+# Parkraumwende garage list for the Parkraumkarte (CC BY 4.0, scripts/build_parkraumwende_garages.py)
+web/data/

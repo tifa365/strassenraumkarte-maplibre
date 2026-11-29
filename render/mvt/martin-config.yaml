@@ -218,6 +218,111 @@ postgres:
       properties:
         icon: text
         icon_rotation: float4
+    # Parkraumkarte (parking map) tables, data/build_parkingmap.sh
+    parkingmap_lanes:
+      schema: public
+      table: parkingmap_lanes
+      srid: 3857
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties:
+        line_id: int8
+        osm_id: int8
+        side: text
+        orientation: text
+        position: text
+        capacity: int4
+        estimated: bool
+        length_m: int4
+        highway: text
+        name: text
+        condition_class: text
+        vehicle_designated: text
+        source_type: text
+        way_capacity: int4
+        label: bool
+        regulation: text
+        capacity_source: text
+        way_capacity_survey: int4
+        way_capacity_osm: int4
+        condition_class_osm: text
+    parkingmap_nodata:
+      schema: public
+      table: parkingmap_nodata
+      srid: 3857
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties:
+        osm_id: int8
+        highway: text
+        name: text
+        surveyed: bool
+    parkingmap_survey:
+      schema: public
+      table: parkingmap_survey
+      srid: 3857
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties:
+        capacity: int4
+        position: text
+        regulation: text
+        condition_class: text
+        parkregel_name: text
+        prm_name: text
+        strasse: text
+        osm_id: int8
+    parkingmap_lots:
+      schema: public
+      table: parkingmap_lots
+      srid: 3857
+      geometry_column: geom
+      geometry_type: MULTIPOLYGON
+      id_column: id
+      properties:
+        osm_id: int8
+        osm_type: text
+        parking_type: text
+        access: text
+        name: text
+        capacity: int4
+        capacity_mapped: int4
+        estimated: bool
+        area_m2: int4
+        levels: int4
+    parkingmap_lot_labels:
+      schema: public
+      table: parkingmap_lot_labels
+      srid: 3857
+      geometry_column: geom
+      geometry_type: POINT
+      id_column: id
+      properties:
+        osm_id: int8
+        osm_type: text
+        parking_type: text
+        access: text
+        name: text
+        capacity: int4
+        estimated: bool
+    parkingmap_density_hex:
+      schema: public
+      table: parkingmap_density_hex
+      srid: 3857
+      geometry_column: geom
+      geometry_type: POLYGON
+      id_column: hex_id
+      properties:
+        spaces_street: int4
+        spaces_lots: int4
+        spaces_lots_public: int4
+        residents: int4
+        cars: int4
+        ratio: float4
+        band: text
     tree:
       schema: public
       table: tree
