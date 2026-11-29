@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de" data-variant="p" data-static>
+<head>
+  <meta charset="utf-8" />
+  <title>Parkraumkarte München (Pilot)</title>
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <style>
+    body { margin: 0; padding: 0; }
+    #map, .map-group { position: absolute; top: 0; bottom: 0; width: 100%; }
+    .map-group { pointer-events: none; }
+    #info {
+      position: absolute; top: 8px; left: 8px; z-index: 10;
+      background: rgba(255,255,255,0.9); padding: 6px 10px; border-radius: 4px;
+      font: 12px/1.4 -apple-system, sans-serif; max-width: 300px;
+    }
+    /* Parkraumkarte menu: a card at the top left */
+    body.parkingmap #info { display: none; }   /* the diagnostics line stays in the page for the scripts that read it */
+    #parkingmap-controls {
+      position: absolute; top: 12px; left: 12px; z-index: 10; box-sizing: border-box; width: 320px;
+      max-height: calc(100% - 56px); overflow-y: auto; padding: 14px 16px 12px;   /* leaves room for the zoom readout below */
+      background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(20, 30, 50, 0.18), 0 0 0 1px rgba(20, 30, 50, 0.06);
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #1a1d21;
+    }
+    #parkingmap-controls h1 { margin: 0 0 12px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    #parkingmap-controls h1 em { font-style: normal; font-size: 11.5px; font-weight: 600; color: #1456b8; background: #e3edfb; padding: 2px 9px; border-radius: 10px; }
+    #parkingmap-controls i.disc { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+      color: #fff; font: 600 10.5px/1 -apple-system, system-ui, sans-serif; font-style: normal; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,0.25); }
+    #parkingmap-controls i.disc.small, #parkingmap-controls .legend i.disc.small { display: inline-flex; width: 20px; height: 20px; font-size: 8px; margin-right: 6px; box-shadow: none; vertical-align: middle; }
+    /* "where am I": own button, because the map is a stack of canvases and MapLibre's control would sit under them */
+    #locate { position: absolute; top: 112px; right: 10px; z-index: 10; width: 31px; height: 31px; padding: 0; border: 0; border-radius: 4px; background: #fff;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.1); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    #locate svg { width: 19px; height: 19px; fill: none; stroke: #333; stroke-width: 1.800; stroke-linecap: round; }
+    #locate.active svg { stroke: #1463e0; } #locate.failed svg { stroke: #c0392b; }
+    #locate:focus-visible { outline: 2px solid #1463e0; outline-offset: 2px; }
+    #zoom-readout { position: absolute; bottom: 10px; left: 12px; z-index: 10; padding: 3px 8px; border-radius: 6px; background: rgba(26, 29, 33, 0.82);
+      color: #fff; font: 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .cluster-ring { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; border-radius: 50%; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3)); pointer-events: auto; }
+    .cluster-caption { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; font: 600 11.5px/1.2 -apple-system, system-ui, sans-serif; color: #1a1d21;
+      text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; white-space: nowrap; }
+    .cluster-ring:focus-visible { outline: 2px solid #1463e0; outline-offset: 2px; }
+    #parkingmap-controls .legend .ring-key { align-items: center; gap: 8px; }
+    #parkingmap-controls .legend .ring-key svg { flex: none; width: 30px; height: 30px; }
+    .locate-dot { width: 16px; height: 16px; border-radius: 50%; background: #1463e0; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(20,99,224,0.35), 0 1px 4px rgba(0,0,0,0.4); }
+    #parkingmap-controls .legend i.disc.small.confirmed { box-shadow: 0 0 0 3px var(--rim); margin: 3px 9px 3px 3px; }
+    #parkingmap-controls .legend span { display: inline-flex; align-items: center; }
+    #parkingmap-controls h2 { margin: 14px 0 6px; font-size: 13.5px; font-weight: 700; }
+    #parkingmap-controls h1 + h2 { margin-top: 0; }
+    #parkingmap-controls h2 { display: flex; align-items: center; gap: 8px; }
+    #parkingmap-controls em.experimental { font-style: normal; font-size: 11px; font-weight: 600; color: #8a4b00; background: #ffe9c7; padding: 2px 8px; border-radius: 7px; }
+    #parkingmap-controls .toggle em.experimental { line-height: 1.3; }
+    #parkingmap-controls .submenu { margin: 0 0 2px 28px; padding: 2px 0 6px; border-bottom: 1px solid #eceef1; }
+    #parkingmap-controls .submenu[hidden] { display: none; }
+    #parkingmap-controls .zoom-hint { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 7px 9px; border-radius: 9px; background: #fff3dc; color: #6b3a00; font-size: 12px; line-height: 1.35; }
+    #parkingmap-controls .zoom-hint[hidden] { display: none; }
+    #parkingmap-controls .submenu .explain { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.35; color: #4a5059; }
+    #parkingmap-controls .zoom-hint span { flex: 1; }
+    #parkingmap-controls .zoom-hint button { flex: none; padding: 5px 10px; border: 0; border-radius: 7px; background: #8a4b00; color: #fff; font: 600 12px/1.2 inherit; font-family: inherit; cursor: pointer; }
+    #parkingmap-controls .zoom-hint button:hover { background: #6b3a00; }
+    #parkingmap-controls .zoom-hint button:focus-visible { outline: 2px solid #1463e0; outline-offset: 2px; }
+    #parkingmap-controls .submenu label { display: flex; align-items: center; gap: 9px; padding: 5px 0; }
+    #parkingmap-controls .submenu input { width: 16px; height: 16px; margin: 0; accent-color: #1463e0; flex: none; }
+    #parkingmap-controls .submenu i { flex: none; width: 18px; height: 5px; border-radius: 3px; }
+    #parkingmap-controls .submenu b { display: block; font-weight: 600; font-size: 13px; }
+    #parkingmap-controls .submenu small { display: block; font-size: 11.5px; color: #4a5059; }
+    #parkingmap-controls label { cursor: pointer; }
+    #parkingmap-controls .source { display: flex; align-items: center; gap: 10px; padding: 7px 0 7px 12px; border-left: 4px solid var(--bar); border-bottom: 1px solid #eceef1; }
+    #parkingmap-controls .source:last-of-type { border-bottom: 0; }
+    #parkingmap-controls .source input { width: 17px; height: 17px; margin: 0; accent-color: #1463e0; flex: none; }
+    #parkingmap-controls .source:has(input:not(:checked)) i.disc { opacity: 0.35; }
+    #parkingmap-controls .source b { display: block; font-weight: 700; font-size: 13.5px; }
+    #parkingmap-controls .source small { display: block; font-size: 11.5px; color: #4a5059; }
+    #parkingmap-controls .toggle { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eceef1; }
+    #parkingmap-controls .toggle span { flex: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    #parkingmap-controls .toggle svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #1a1d21; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+    #parkingmap-controls .toggle svg.dots { fill: #1a1d21; stroke: none; }
+    #parkingmap-controls .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    #parkingmap-controls .toggle i { position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; background: #d5d9df; transition: background 0.15s; }
+    #parkingmap-controls .toggle i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: left 0.15s; }
+    #parkingmap-controls .toggle input:checked + i { background: #1463e0; }
+    #parkingmap-controls .toggle input:checked + i::after { left: 18px; }
+    #parkingmap-controls .toggle input:focus-visible + i { outline: 2px solid #1463e0; outline-offset: 2px; }
+    #parkingmap-controls select { width: 100%; padding: 8px 10px; font: inherit; color: inherit; background: #fff; border: 1px solid #cfd4db; border-radius: 9px; }
+    #parkingmap-controls details { margin-top: 12px; border-top: 1px solid #eceef1; padding-top: 8px; }
+    #parkingmap-controls summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+    #parkingmap-controls .legend { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; }
+    #parkingmap-controls .legend b { flex-basis: 100%; font-weight: 600; margin-top: 2px; }
+    #parkingmap-controls .legend i { display: inline-block; width: 14px; height: 11px; margin-right: 4px; vertical-align: -1px; }
+    #parkingmap-controls .legend i.dash { height: 0; width: 18px; vertical-align: 3px; }
+    #parkingmap-controls .legend i.dash.core { border-top: 5px solid #bbb; position: relative; }
+    #parkingmap-controls .legend i.dash.core::after { content: ''; position: absolute; left: 0; right: 0; top: -3.5px; border-top: 2px solid #1c1c1a; }
+    #parkingmap-controls .note { margin-top: 6px; color: #555; font-size: 11.5px; }
+    .parkingmap-popup .source-badge { display: inline-block; margin: 3px 0 2px; padding: 1px 7px; border-radius: 9px; color: #fff; font-size: 11px; }
+    /* the stacked map groups ignore the pointer; the popup (close button, text selection) must not */
+    .map-group .maplibregl-popup { pointer-events: auto; }
+    .parkingmap-popup { font: 13px/1.4 system-ui, sans-serif; color: #111; }
+    .parkingmap-popup th { color: #444 !important; }
+    .parkingmap-popup .twins-head { padding-top: 7px; font-weight: 600; border-top: 1px solid #e3e6ea; }
+    .parkingmap-popup small { color: #666; }
+    .parkingmap-popup table { border-collapse: collapse; margin-top: 4px; }
+    .parkingmap-popup th { text-align: left; font-weight: normal; color: #666; padding: 1px 10px 1px 0; vertical-align: top; white-space: nowrap; }
+    .parkingmap-popup td { padding: 1px 0; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="info">
+    Straßenraumkarte — verified MapLibre vector subset.<br>
+    <span id="status">Loading style and vector tiles…</span>
+  </div>
+  <script type="module">
+    // ?variant=a|b|c|d picks the style, the MapLibre build and an optional effects module
+    // (see docs/MAPLIBRE_EFFECTS_COMPARISON.md). ?labels=0 drops all text but keeps icons.
+    // ?lib=v4 loads the previous unpkg build (maplibre-gl@4) for before/after checks.
+    const VARIANTS = {
+      a: { style: 'style.json', lib: 'vendor/maplibre-gl/6.13.0/' },
+      b: { style: 'style.b.json', lib: 'vendor/maplibre-gl/6.13.0/' },
+      c: { style: 'style.c.json', lib: 'vendor/maplibre-gl/6.13.0/', module: './effects/index.js' },
+      d: { style: 'style.d.json', lib: 'vendor/maplibre-gl/6.13.0-srk/' },
+      // Parkraumkarte: muted basemap + parking lanes, lots and density cells (scripts/build_parkingmap_style.py)
+      p: { style: 'style.parkingmap.json', lib: 'vendor/maplibre-gl/6.13.0/', parkingmap: true },
+    };
+    const params = new URLSearchParams(location.search);
+    // A static copy of the page (scripts/build_static_parkraumkarte.py) names its variant on <html data-variant>.
+    const STATIC = 'static' in document.documentElement.dataset;
+    const variant = VARIANTS[params.get('variant') || document.documentElement.dataset.variant || 'a'];
+    if (!variant) throw new Error(`unknown variant ${params.get('variant')}`);
+    const labels = params.get('labels') !== '0';
+    // ?skip=shapeburst leaves out every layer and custom effect implementing a matching QGIS
+    // catalogue item (strassenraumkarte:qgis-effect keys), e.g. what the QGIS reference cannot draw
+    const skip = (params.get('skip') || '').split(',').filter(Boolean);
+    const skipped = keys => skip.length && Object.keys(keys || {}).some(k => skip.some(t => k.includes(t)));
+
+    async function loadMapLibre() {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      if (params.get('lib') === 'v4') {
+        css.href = 'https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css';
+        document.head.prepend(css); // before the page <style>: .map-group must override .maplibregl-map
+        await new Promise((resolve, reject) => {
+          const script = Object.assign(document.createElement('script'), { src: 'https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js' });
+          script.onload = resolve; script.onerror = reject;
+          document.head.append(script);
+        });
+        return window.maplibregl;
+      }
+      css.href = `${variant.lib}maplibre-gl.css`;
+      document.head.prepend(css); // before the page <style>: .map-group must override .maplibregl-map
+      // the bundle finds maplibre-gl-worker.mjs next to itself
+      return { ...(await import(`./${variant.lib}maplibre-gl.mjs`)) };
+    }
+
+    function withoutLabels(style) {
+      const layers = [];
+      for (const layer of style.layers) {
+        if (layer.type !== 'symbol' || !layer.layout?.['text-field']) { layers.push(layer); continue; }
+        if (!layer.layout['icon-image']) continue; // text-only layer
+        const { 'text-field': _, ...layout } = layer.layout;
+        layers.push({ ...layer, layout });
+      }
+      return { ...style, layers };
+    }
+
+    const maplibregl = await loadMapLibre();
+    window.maplibregl = maplibregl;
+    // Static tile files are stored gzipped (a file host cannot send Content-Encoding for them); unpack them
+    // here. A tile that does not exist is an empty tile, not an error.
+    maplibregl.addProtocol?.('srkgz', async (request, abort) => {
+      const response = await fetch(request.url.slice('srkgz://'.length), { signal: abort.signal });
+      if (!response.ok) return { data: new ArrayBuffer(0) };
+      return { data: await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() };
+    });
+    const effects = variant.module ? await import(variant.module) : null;
+
+    // QGIS applies a layer's opacity to the *flattened* layer: overlapping tree crowns merge
+    // and the whole layer is faded once. MapLibre has no group opacity, so layers marked with
+    // metadata["strassenraumkarte:group-opacity"] are drawn at full opacity in their own
+    // transparent map canvas, stacked in style order and faded with CSS opacity. Each canvas
+    // gets only its own layers and sources; the first canvas is interactive and drives the
+    // others' cameras. A plain MapLibre client ignores the key and uses the layers' own
+    // (per-feature) opacity as an approximation.
+    const GROUP_KEY = 'strassenraumkarte:group-opacity';
+    const OPACITY_PROPS = { symbol: 'icon-opacity', fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity' };
+    const status = document.getElementById('status');
+    const diagnostics = { loaded: false, idle: false, sourceTypes: [], errors: [] };
+    window.__mapDiagnostics = diagnostics;
+
+    function segments(layers) {
+      // consecutive layers with the same group opacity share a canvas (null = normal)
+      const out = [];
+      for (const layer of layers) {
+        const group = layer.metadata?.[GROUP_KEY] ?? null;
+        const last = out[out.length - 1];
+        if (last && last.group === group) last.layers.push(layer);
+        else out.push({ group, layers: [layer] });
+      }
+      return out;
+    }
+
+    function styleFor(style, segment) {
+      const used = new Set(segment.layers.map(l => l.source).filter(Boolean));
+      const sources = Object.fromEntries(Object.entries(style.sources).filter(([id]) => used.has(id)));
+      const layers = segment.layers.map(l => {
+        // effect layers inside a group (e.g. crown shadows) keep their own opacity
+        if (segment.group === null || l.metadata?.['strassenraumkarte:keep-opacity']) return l;
+        const prop = OPACITY_PROPS[l.type];
+        return prop ? { ...l, paint: { ...l.paint, [prop]: 1 } } : l;
+      });
+      return { ...style, sources, layers };
+    }
+
+    // Parkraumkarte: a click on a parking lane, a surveyed kerb side, a lot or a "no data" street
+    // says what it is. Lines are thin, so the click searches a few pixels around the pointer.
+    // who the figure of a feature comes from: 'city' | 'osm' | 'parkraumwende' (the map's colour rule)
+    function parkingFeatureSource(feature) {
+      const p = feature.properties;
+      if (feature.source === 'parkingmap_points') return p.origin;   // set by scripts/build_parkingmap_points.py
+      if (feature.sourceLayer === 'parkingmap_survey') return 'city';
+      if (feature.sourceLayer === 'parkingmap_lanes') return p.capacity_source === 'survey' || p.source_type === 'parkseite' ? 'city' : 'osm';
+      return 'osm';
+    }
+
+    // The same garage in other sources (scripts/build_parkingmap_points.py links them by kind and distance).
+    // A disc carries its twins itself; an orange area comes from the tile server, so its twins are looked
+    // up among the loaded points by OSM type and id.
+    function parkingTwins(feature) {
+      const p = feature.properties;
+      const parse = value => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch { return null; } };
+      if (p.twins) return parse(p.twins) || [];
+      if (p.osm_id == null || !window.__parkingPoints) return [];
+      const point = window.__parkingPoints.features.find(f => f.properties.origin === 'osm'
+        && f.properties.osm_id === p.osm_id && f.properties.osm_type === (p.osm_type || f.properties.osm_type));
+      return point?.properties.twins || [];
+    }
+
+    function describeParkingFeature(feature, meta = {}) {
+      const p = feature.properties, table = feature.sourceLayer;
+      const origin = parkingFeatureSource(feature);
+      const isPoint = feature.source === 'parkingmap_points';
+      const originLabel = { city: 'Stadt München', osm: 'OpenStreetMap', parkraumwende: 'Parkraumwende' }[origin];
+      const badge = `<span class="source-badge" style="background:${meta.source_colours?.[origin] || '#555'}">${originLabel}</span>`;
+      const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      const rows = [];
+      const row = (label, value) => { if (value !== undefined && value !== null && value !== '') rows.push(`<tr><th>${label}</th><td>${esc(value)}</td></tr>`); };
+      // the object on openstreetmap.org (osm2pgsql types: N node, W way, R relation)
+      const osmLink = (type, id) => {
+        const kind = { N: 'node', W: 'way', R: 'relation' }[type];
+        if (!kind || id == null) return row('OSM-Objekt', id);
+        rows.push(`<tr><th>OSM-Objekt</th><td><a href="https://www.openstreetmap.org/${kind}/${encodeURIComponent(id)}" target="_blank" rel="noopener">${kind} ${esc(id)} ↗</a></td></tr>`);
+      };
+      const sides = { left: 'links (in Richtung des OSM-Wegs)', right: 'rechts (in Richtung des OSM-Wegs)' };
+      const orientations = { parallel: 'längs', diagonal: 'schräg', perpendicular: 'quer' };
+      const positions = { lane: 'auf der Fahrbahn', street_side: 'Parkbucht', on_kerb: 'auf dem Gehweg', half_on_kerb: 'halb auf dem Gehweg', shoulder: 'Seitenstreifen', no: 'kein Parken' };
+      const sources = { survey: 'Erhebung der Stadt München (Parkseiten)', tag: 'in OpenStreetMap eingetragen', estimate: 'geschätzt: Länge des Abschnitts ÷ Platzbedarf je Fahrzeug' };
+      const lots = { surface: 'Parkplatz', 'multi-storey': 'Parkhaus', underground: 'Tiefgarage', street_side: 'Parkbucht', lane: 'Parkstreifen', rooftop: 'Parkdeck auf dem Dach' };
+      let title;
+      if (isPoint && p.origin !== 'osm') {   // an entry of Parkraumwende's list
+        title = (p.typ || 'Parken') + (p.name ? ` · ${p.name}` : '');
+        row('Stellplätze', p.capacity ?? 'nicht bekannt');
+        row('Nutzung', p.use);
+        row('Adresse', p.address);
+        row('Status', p.status);
+        row('Angabe stammt aus', p.source);
+        row('Stand', p.updated);
+        if (/^https?:\/\//.test(p.url || '')) rows.push(`<tr><th>Web</th><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(new URL(p.url).hostname)} ↗</a></td></tr>`);
+        rows.push('<tr><td colspan="2" style="color:#555;padding-top:4px">Liste: <a href="https://data.parkraumwende.de/" target="_blank" rel="noopener">Parkraumwende München</a>, CC BY 4.0</td></tr>');
+      } else if (table === 'parkingmap_lanes') {
+        title = (p.position === 'no' ? 'Halteverbot' : 'Parkstreifen') + (p.name ? ` · ${p.name}` : '');
+        if (p.position !== 'no') {
+          // a surveyed side has one counted total; the per-section number would be the OSM estimate
+          if (p.capacity_source !== 'survey') row('Stellplätze, dieser Abschnitt', `${p.estimated ? '~' : ''}${p.capacity}`);
+          row('Stellplätze, ganze Straßenseite', p.way_capacity);
+          row('Aufstellung', orientations[p.orientation] || p.orientation);
+          row('Lage', positions[p.position] || p.position);
+        }
+        row('Straßenseite', sides[p.side] || p.side);
+        row('Regelung', p.regulation || p.condition_class);
+        row('Länge', p.length_m ? `${p.length_m} m` : '');
+        row('Zahl stammt aus', sources[p.capacity_source] || p.capacity_source);
+        if (p.capacity_source === 'survey' && p.way_capacity_osm != null) row('zum Vergleich aus OSM', p.way_capacity_osm);
+        row('Geometrie', p.source_type === 'parkseite' ? 'Linie der Stadt (Parkseite)' : p.source_type === 'separate_area' ? 'in OSM als Fläche kartiert' : 'aus dem OSM-Straßenverlauf abgeleitet');
+        osmLink('W', p.osm_id);
+      } else if (table === 'parkingmap_survey') {
+        title = (p.position === 'no' ? 'Halteverbot' : 'Parkseite der Stadt') + (p.strasse ? ` · ${p.strasse}` : '');
+        row('Stellplätze', p.capacity);
+        row('Regelung', p.regulation);
+        row('Parkregel', p.parkregel_name);
+        row('Parkraumgebiet', p.prm_name);
+        row('Zahl stammt aus', sources.survey);
+        osmLink('W', p.osm_id);
+      } else if (table === 'parkingmap_lots' || table === 'parkingmap_lot_labels' || isPoint) {   // an OSM lot: area, label or disc
+        title = (lots[p.parking_type] || 'Parkplatz') + (p.name ? ` · ${p.name}` : '');
+        row('Stellplätze', `${p.estimated ? '~' : ''}${p.capacity ?? '?'}`);
+        row('Zahl stammt aus', p.estimated ? 'geschätzt aus der Fläche'
+          : p.capacity_from_node ? 'in OpenStreetMap eingetragen (am Punkt innerhalb der Fläche)' : 'in OpenStreetMap eingetragen');
+        row('Zugang', { yes: 'öffentlich', private: 'privat', customers: 'nur Kunden', permit: 'mit Berechtigung', residents: 'Anwohner', no: 'gesperrt' }[p.access] || p.access);
+        row('Fläche', p.area_m2 ? `${p.area_m2} m²` : '');
+        row('Ebenen', p.levels);
+        osmLink(p.osm_type, p.osm_id);
+      } else if (table === 'parkingmap_nodata') {
+        title = 'Keine Daten' + (p.name ? ` · ${p.name}` : '');
+        osmLink('W', p.osm_id);
+        rows.push('<tr><td colspan="2">Für diese Straße ist in OpenStreetMap kein Parken eingetragen. Das heißt nicht, dass hier nicht geparkt wird.</td></tr>');
+      } else return null;
+      const twins = isPoint || table === 'parkingmap_lots' || table === 'parkingmap_lot_labels' ? parkingTwins(feature) : [];
+      if (twins.length) {
+        const names = { city: 'Stadt München', osm: 'OpenStreetMap', parkraumwende: 'Parkraumwende' };
+        const figure = t => t.capacity == null ? 'k. A.' : `${t.estimated ? '~' : ''}${t.capacity}`;
+        const own = p.capacity == null ? 'k. A.' : `${p.estimated ? '~' : ''}${p.capacity}`;
+        const line = (key, value, name) => `<tr><td><span class="source-badge" style="background:${meta.source_colours?.[key] || '#555'}">${names[key]}</span></td>` +
+          `<td>${esc(value)}${name ? ` <small>${esc(name)}</small>` : ''}</td></tr>`;
+        rows.push(`<tr><td colspan="2" class="twins-head">Dasselbe Objekt in anderen Quellen</td></tr>` +
+          line(origin, own, 'dieser Eintrag') + twins.map(t => line(t.origin, figure(t), t.name)).join(''));
+      }
+      return `<div class="parkingmap-popup"><b>${esc(title)}</b><br>${badge}<table>${rows.join('')}</table></div>`;
+    }
+
+    function installParkingMapPopup(maps, style, KEY) {
+      const PICK_PX = 6;
+      const map = maps[0];   // the one that receives the pointer; the others are stacked canvases with the same camera
+      const clickable = m => style.layers.filter(l => ['lanes', 'lanes_osm', 'survey', 'lots', 'points'].includes(l.metadata?.[KEY])
+        && m.getLayer(l.id) && m.getLayoutProperty(l.id, 'visibility') !== 'none').map(l => l.id);
+      // the parking layers may sit in any of the stacked maps
+      const pick = point => maps.flatMap(m => {
+        const layers = clickable(m);
+        return layers.length ? m.queryRenderedFeatures(
+          [[point.x - PICK_PX, point.y - PICK_PX], [point.x + PICK_PX, point.y + PICK_PX]], { layers }) : [];
+      });
+      // lanes before lots: a kerb line inside a yellow lot is the smaller target
+      // a lot's number label carries fewer attributes than its polygon: use the polygon when both are hit
+      const withoutLabels = found => found.some(f => f.sourceLayer === 'parkingmap_lots') ? found.filter(f => f.sourceLayer !== 'parkingmap_lot_labels') : found;
+      const best = hits => hits.find(f => f.source === 'parkingmap_points') || (found => found.find(f => f.sourceLayer !== 'parkingmap_lots' && f.sourceLayer !== 'parkingmap_nodata')
+        || found.find(f => f.sourceLayer !== 'parkingmap_nodata') || found[0])(withoutLabels(hits));
+      let popup = null;
+      // a cluster disc is not a thing to describe: a click zooms in until it splits up
+      const expandCluster = async feature => {
+        const owner = maps.find(m => m.getSource('parkingmap_points'));
+        const zoom = await owner.getSource('parkingmap_points').getClusterExpansionZoom(feature.properties.cluster_id);
+        map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(zoom + 0.2, 19) });
+      };
+      map.on('click', e => {
+        const feature = best(pick(e.point));
+        if (feature?.properties.cluster) { popup?.remove(); expandCluster(feature); return; }
+        const html = feature && describeParkingFeature(feature, style.metadata?.[KEY]);
+        popup?.remove();
+        // into the topmost of the stacked maps: a popup in the bottom one lies under the other canvases
+        if (html) popup = new maplibregl.Popup({ maxWidth: '340px' }).setLngLat(e.lngLat).setHTML(html).addTo(maps[maps.length - 1]);
+      });
+      map.on('mousemove', e => { map.getCanvas().style.cursor = pick(e.point).length ? 'pointer' : ''; });
+    }
+
+    // Parkraumkarte: one checkbox per layer group (metadata "strassenraumkarte:parkingmap") and a legend.
+    // A cluster of discs as a ring: white centre with the number of discs, the ring split by source
+    // (clockwise from the top: Parkraumwende, OpenStreetMap, Stadt München, the order of the menu).
+    function clusterRingSvg(counts, colours, objects, centre) {
+      const records = counts.reduce((sum, [, n]) => sum + n, 0);
+      const total = objects ?? records;   // the number counts garages; the ring's shares count records
+      const outer = total < 5 ? 17 : total < 15 ? 20 : total < 40 ? 24 : 28, ring = 6, r = outer - ring / 2, size = outer * 2 + 4, c = size / 2;
+      const circumference = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = counts.filter(([, n]) => n > 0).map(([key, n]) => {
+        const length = n / records * circumference;
+        const arc = `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${colours[key]}" stroke-width="${ring}" ` +
+          `stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${c} ${c})"/>`;
+        offset += length;
+        return arc;
+      }).join('');
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">` +
+        `<circle cx="${c}" cy="${c}" r="${outer + 1.5}" fill="#fff"/>${arcs}` +
+        `<text x="${c}" y="${c}" text-anchor="middle" dominant-baseline="central" font-size="${total < 100 ? 13 : 11}" font-weight="700" fill="#1a1d21">${centre ?? total}</text></svg>`;
+    }
+
+    // The map library can only draw a cluster as a plain circle, so the rings are HTML markers kept in
+    // step with the clusters currently in view. They sit in the topmost of the stacked maps.
+    function installClusterRings(maps, colours) {
+      const owner = maps.find(m => m.getSource('parkingmap_points'));
+      if (!owner) return;
+      const top = maps[maps.length - 1];
+      const shown = new Map();   // key -> marker
+      const update = () => {
+        if (!owner.isSourceLoaded('parkingmap_points')) return;
+        const wanted = new Map();
+        for (const f of owner.querySourceFeatures('parkingmap_points')) {
+          const p = f.properties;
+          if (!p.cluster) continue;
+          // the key holds the make-up too: the same cluster id can change when a source is switched off
+          wanted.set(`${p.cluster_id}:${p.n_parkraumwende}:${p.n_osm}:${p.n_city}:${p.n_objects}`, f);
+        }
+        for (const [key, marker] of shown) if (!wanted.has(key)) { marker.remove(); shown.delete(key); }
+        for (const [key, f] of wanted) {
+          if (shown.has(key)) continue;
+          const p = f.properties;
+          const el = document.createElement('button');
+          el.type = 'button'; el.className = 'cluster-ring';
+          el.title = `${p.n_objects} ${p.n_objects === 1 ? 'Objekt' : 'Objekte'}, ${p.point_count} Einträge – klicken zum Aufteilen`;
+          el.setAttribute('aria-label', el.title);
+          // one garage seen by two sources is not "1": it shows its letter in the ring and its count underneath
+          const single = p.n_objects === 1;
+          const letter = p.n_underground ? 'TG' : p.n_multistorey ? 'PH' : 'P';
+          el.innerHTML = clusterRingSvg([['parkraumwende', p.n_parkraumwende], ['osm', p.n_osm], ['city', p.n_city]], colours, p.n_objects, single ? letter : undefined) +
+            (single ? `<span class="cluster-caption">${p.capacity_max > 0 ? p.capacity_max : 'k. A.'}</span>` : '');
+          if (single) el.title = 'Ein Objekt, in zwei Quellen – klicken zum Aufteilen';
+          el.addEventListener('click', async event => {
+            event.stopPropagation();
+            const zoom = await owner.getSource('parkingmap_points').getClusterExpansionZoom(p.cluster_id);
+            maps[0].easeTo({ center: f.geometry.coordinates, zoom: Math.min(zoom + 0.2, 19) });
+          });
+          shown.set(key, new maplibregl.Marker({ element: el }).setLngLat(f.geometry.coordinates).addTo(top));
+        }
+      };
+      owner.on('render', update);
+    }
+
+    // Development aid: the current zoom level at the bottom left (layers switch at fixed zooms).
+    function installZoomReadout(map) {
+      const readout = document.createElement('div');
+      readout.id = 'zoom-readout';
+      readout.title = 'Entwicklungshilfe: aktuelle Zoomstufe';
+      document.body.append(readout);
+      const show = () => { readout.textContent = `Zoom ${map.getZoom().toFixed(2)}`; };
+      map.on('zoom', show);
+      show();
+    }
+
+    // "Where am I": asks the browser for the position, flies there and marks it with a blue dot.
+    // The dot goes into the topmost of the stacked maps so the layers above cannot cover it.
+    function installLocateButton(maps) {
+      const button = document.createElement('button');
+      button.id = 'locate'; button.type = 'button'; button.title = 'Meinen Standort zeigen'; button.setAttribute('aria-label', button.title);
+      button.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.500"/><circle cx="10" cy="10" r="1.500" fill="currentColor"/><path d="M10 1.500v3M10 15.500v3M1.500 10h3M15.500 10h3"/></svg>';
+      document.body.append(button);
+      let marker = null;
+      const fail = text => { button.className = 'failed'; button.title = text; };
+      button.addEventListener('click', () => {
+        if (!navigator.geolocation) return fail('Dieser Browser kann den Standort nicht bestimmen.');
+        button.className = 'active';
+        navigator.geolocation.getCurrentPosition(position => {
+          const here = [position.coords.longitude, position.coords.latitude];
+          if (!marker) {
+            const dot = document.createElement('div'); dot.className = 'locate-dot';
+            marker = new maplibregl.Marker({ element: dot }).setLngLat(here).addTo(maps[maps.length - 1]);
+          } else marker.setLngLat(here);
+          button.title = 'Meinen Standort zeigen';
+          maps[0].flyTo({ center: here, zoom: Math.max(maps[0].getZoom(), 16) });
+        }, error => fail(error.code === 1 ? 'Standortfreigabe wurde abgelehnt.' : 'Standort konnte nicht bestimmt werden.'),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+      });
+    }
+
+    // Parkraumkarte menu (top left): which data sources are shown, how, and on what background.
+    // The map's colour rule is "colour = source", so the menu switches by source too:
+    //   Stadt München  -> the garage discs taken from the city's open data
+    //   Parkraumwende  -> the other garage discs of their list
+    //   OpenStreetMap  -> lots and garages (discs, areas)
+    // Kerb lines are separate: the "Parkstreifen" switch turns them on, and its submenu (shown only then)
+    // picks one of three prepared layer groups: the city's survey, the OSM calculation, or both combined.
+    function parkingLaneGroup({ lanes, laneSource }) {
+      return lanes ? laneSource : null;   // 'survey' | 'lanes_osm' | 'lanes' (combined)
+    }
+
+    function installParkingMapControls(maps, style) {
+      const KEY = 'strassenraumkarte:parkingmap';
+      const meta = style.metadata?.[KEY] || {};
+      const colours = meta.source_colours || {};
+      const hasGarages = Boolean(meta.has_list);
+      // PARKED: the Stellplatzdichte (density hexagons) is out of the menu and the legend for now. The
+      // layers, the data and the code below stay; set this to true to bring the switch back.
+      const SHOW_DENSITY = false;
+      const densityMaxZoom = meta.density_max_zoom ?? 16;   // the density cells are drawn below this zoom
+      const laneZoom = meta.lane_zoom ?? 16;   // kerb lines are drawn from this zoom (scripts/build_parkingmap_style.py)
+      // kerb lines are experimental and start switched off
+      const state = { city: true, parkraumwende: hasGarages, osm: true, lanes: false, laneSource: 'lanes', density: false, background: 'muted' };
+      document.body.classList.add('parkingmap');
+      const box = document.createElement('div');
+      box.id = 'parkingmap-controls';
+      const bands = meta.bands || {};
+      const bandLabels = { lt050: '< 0,5', '050_075': '0,5–0,75', '075_090': '0,75–0,9', '090_110': '0,9–1,1', '110_125': '1,1–1,25', gt125: '> 1,25' };
+      // a source row: colour bar, checkbox, the map's disc in the source's colour, name
+      const source = (key, letters, title, text) => `<label class="source" style="--bar:${colours[key]}">` +
+        `<input type="checkbox" data-state="${key}"${state[key] ? ' checked' : ''}>` +
+        `<i class="disc" style="background:${colours[key]}">${letters}</i><span><b>${title}</b><small>${text}</small></span></label>`;
+      const disc = (key, letters) => `<i class="disc small" style="background:${colours[key]}">${letters}</i>`;
+      const toggle = (key, icon, title, tag = '') => `<label class="toggle">${icon}<span>${title}${tag}</span>` +
+        `<input type="checkbox" data-state="${key}"${state[key] ? ' checked' : ''}><i></i></label>`;
+      const ICON_LAYERS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 2.5 7 10 11l7.5-4L10 3Z"/><path d="m2.5 10.5 7.500 4 7.500-4"/><path d="m2.5 13.800 7.500 4 7.500-4"/></svg>';
+      const ICON_CELLS = '<svg viewBox="0 0 20 20" aria-hidden="true" class="dots"><circle cx="5" cy="5" r="1.300"/><circle cx="10" cy="5" r="1.300"/><circle cx="15" cy="5" r="1.300"/><circle cx="5" cy="10" r="1.300"/><circle cx="10" cy="10" r="1.300"/><circle cx="15" cy="10" r="1.300"/><circle cx="5" cy="15" r="1.300"/><circle cx="10" cy="15" r="1.300"/><circle cx="15" cy="15" r="1.300"/></svg>';
+      box.innerHTML =
+        `<h1>Parkraumkarte München <em>Pilot</em></h1>` +
+        `<h2>Datenquellen</h2>` +
+        (hasGarages ? source('parkraumwende', 'TG', 'Parkraumwende', 'Tiefgaragen und Parkhäuser') : '') +
+        source('osm', 'P', 'OpenStreetMap', 'Parkplätze und Garagen') +
+        source('city', 'PH', 'Stadt München', 'Parkhäuser und Tiefgaragen') +
+        `<h2>Darstellung</h2>` +
+        toggle('lanes', ICON_LAYERS, 'Parkstreifen', '<em class="experimental">Experimentell</em>') +
+        `<div class="submenu" data-for="lanes" hidden>` +
+        `<div class="zoom-hint" data-hint="lanes" hidden><span>Parkstreifen sind erst ab Zoomstufe ${laneZoom} zu sehen.</span>` +
+        `<button type="button" data-action="zoom-to-lanes">Hineinzoomen</button></div>` +
+        [['survey', colours.city, 'Stadt München', 'Erhebung der Parkseiten'],
+         ['lanes_osm', colours.osm, 'OSM-Kalkulation', 'aus OpenStreetMap berechnet'],
+         ['lanes', `linear-gradient(90deg, ${colours.city} 50%, ${colours.osm} 50%)`, 'Kombiniert', 'Stadt, wo erhoben; sonst OSM']]
+          .map(([value, colour, title, text]) => `<label><input type="radio" name="lane-source" data-state="laneSource" value="${value}"` +
+            `${state.laneSource === value ? ' checked' : ''}><i style="background:${colour}"></i><span><b>${title}</b><small>${text}</small></span></label>`).join('') +
+        `</div>` +
+        (SHOW_DENSITY ? toggle('density', ICON_CELLS, 'Stellplatzdichte') +
+        `<div class="submenu" data-for="density" hidden>` +
+        `<div class="zoom-hint" data-hint="density" hidden><span>Die Stellplatzdichte ist eine Übersicht und nur bis Zoomstufe ${densityMaxZoom} zu sehen.</span>` +
+        `<button type="button" data-action="zoom-to-density">Herauszoomen</button></div>` +
+        `<p class="explain">Stellplätze je privatem Pkw im Umkreis von 350 m: rot = knapp, grün = mehr Plätze als Autos. Nur im Pilotgebiet.</p></div>` : '') +
+        `<h2>Hintergrund</h2>` +
+        `<select data-state="background" aria-label="Hintergrund">` +
+        `<option value="muted">Karte hell</option>` +
+        `<option value="srk">Karte detailliert</option>` +
+        (style.sources.luftbild ? `<option value="luftbild">Luftbild</option>` : '') + `</select>` +
+        `<details><summary>Legende</summary>` +
+        `<div class="legend"><b>Farbe = Quelle der Angabe</b>` +
+        `<span><i style="background:${colours.city}"></i>Stadt München</span>` +
+        `<span><i style="background:${colours.osm}"></i>OpenStreetMap</span>` +
+        (hasGarages ? `<span><i style="background:${colours.parkraumwende}"></i>Parkraumwende</span>` : '') +
+        `</div><div class="legend"><b>Parkstreifen</b>` +
+        `<span><i class="dash" style="border-top:3px dashed #555"></i>längs</span>` +
+        `<span><i class="dash" style="border-top:3px dotted #555"></i>schräg/quer</span>` +
+        `<span><i class="dash core"></i>dunkler Kern: Sondernutzung (Laden, Carsharing, Behinderte, Taxi, Kurzzeit)</span>` +
+        `<span><i class="dash" style="border-top:2px dotted #c0392b"></i>Halteverbot</span>` +
+        `<span><i class="dash" style="border-top:2px dotted #9a9a9a"></i>keine Daten</span></div>` +
+        `<div class="legend"><b>Kreise und Flächen</b>` +
+        `<span>${disc('osm', 'P')}Parkplatz</span><span>${disc('city', 'PH')}Parkhaus</span><span>${disc('parkraumwende', 'TG')}Tiefgarage</span><span>~N = geschätzt</span><span>k. A. = Zahl nicht bekannt</span><span><i class="disc small confirmed" style="background:${colours.city};--rim:${colours.osm}">PH</i>oranger Rand: OpenStreetMap nennt dieselbe Zahl (sie steht am OSM-Eintrag daneben)</span><span class="ring-key">${clusterRingSvg([['parkraumwende', 4], ['osm', 3], ['city', 2]], colours)}mehrere dicht beieinander: die Zahl zählt sie, der Ring zeigt die Anteile der Quellen. Klick oder Zoom teilt sie auf.</span>` +
+        `<span>OSM-Kreise werden nah herangezoomt zur Fläche</span></div>` +
+        (SHOW_DENSITY ? `<div class="legend"><b>Stellplatzdichte (Stellplätze je privatem Pkw, 350 m)</b>` +
+        Object.entries(bands).map(([b, c]) => `<span><i style="background:${c}"></i>${bandLabels[b] || b}</span>`).join('') + `</div>` : '') +
+        `<div class="note">Parkstreifen: Zahl der Stadt (Parkseiten) wo vorhanden, sonst aus OSM abgeleitet. ` +
+        `Zahlen an lila Garagen-Kreisen stammen aus der Liste von Parkraumwende.</div></details>`;
+      document.getElementById('info').after(box);
+
+      const layersOf = group => style.layers.filter(l => l.metadata?.[KEY] === group);
+      const setGroup = (g, visible) => {
+        for (const m of maps) for (const layer of layersOf(g)) {
+          if (m.getLayer(layer.id)) m.setLayoutProperty(layer.id, 'visibility', visible ? 'visible' : 'none');
+        }
+      };
+      // The discs are one clustered set of points. A source that is switched off must leave the clusters
+      // too, so the points are filtered here and handed to the map again instead of hiding a layer.
+      let allPoints = null;
+      const setPoints = () => {
+        if (!allPoints) return;
+        // the orange rim of a confirmed disc refers to the OSM lot next to it; with OpenStreetMap switched off the disc shows its own number again
+        const own = f => state.osm || !f.properties.agrees ? f : { ...f, properties: { ...f.properties, agrees: false } };
+        const shown = { type: 'FeatureCollection', features: allPoints.features.filter(f => state[f.properties.origin]).map(own) };
+        for (const m of maps) m.getSource('parkingmap_points')?.setData(shown);
+      };
+      if (style.sources.parkingmap_points) {
+        fetch(style.sources.parkingmap_points.data, { cache: 'no-cache' }).then(r => r.json()).then(data => { allPoints = data; window.__parkingPoints = data; setPoints(); });
+      }
+      // background: muted = basemap under the white veil; srk = the full Straßenraumkarte with its drawn
+      // parked cars; luftbild = the aerial image alone. The parking overlay is the same in all three.
+      const setBackground = mode => {
+        const show = (layer, on) => { for (const m of maps) if (m.getLayer(layer.id)) m.setLayoutProperty(layer.id, 'visibility', on ? 'visible' : 'none'); };
+        for (const layer of style.layers) {
+          const g = layer.metadata?.[KEY];
+          if (g === 'luftbild') show(layer, mode === 'luftbild');
+          else if (g === 'veil') show(layer, mode === 'muted');
+          else if (g === 'cars') show(layer, mode === 'srk');
+          else if (!g && layer.type !== 'background') show(layer, mode !== 'luftbild');
+        }
+      };
+      // Kerb lines switched on in the overview show nothing. Say why and offer the zoom; never zoom unasked.
+      // The density cells have the opposite limit: an overview that ends where the kerb lines begin.
+      const showZoomHint = () => {
+        box.querySelector('[data-hint="lanes"]').hidden = !(state.lanes && maps[0].getZoom() < laneZoom);
+        const densityHint = box.querySelector('[data-hint="density"]');   // absent while the feature is parked
+        if (densityHint) densityHint.hidden = !(state.density && maps[0].getZoom() >= densityMaxZoom);
+      };
+      maps[0].on('zoomend', showZoomHint);
+      box.addEventListener('click', e => {
+        if (e.target.dataset.action === 'zoom-to-lanes') maps[0].easeTo({ zoom: laneZoom + 0.2 });   // at the current centre
+        if (e.target.dataset.action === 'zoom-to-density') maps[0].easeTo({ zoom: densityMaxZoom - 1.5 });
+      });
+      const apply = () => {
+        box.querySelector('.submenu[data-for="lanes"]').hidden = !state.lanes;
+        const densityMenu = box.querySelector('.submenu[data-for="density"]');
+        if (densityMenu) densityMenu.hidden = !state.density;
+        showZoomHint();
+        const shown = parkingLaneGroup(state);
+        for (const g of ['lanes', 'survey', 'lanes_osm']) setGroup(g, g === shown);
+        setGroup('lots', state.osm);
+        setGroup('density', state.density);
+        setPoints();
+        setBackground(state.background);
+      };
+      // the layers exist only once a map's style has loaded
+      for (const m of maps) m.once('load', apply);
+      installParkingMapPopup(maps, style, KEY);
+      installLocateButton(maps);
+      if (!STATIC || params.has('dev')) installZoomReadout(maps[0]);   // development aid; on the published page only with ?dev
+      for (const m of maps) m.once('load', () => { if (m.getSource('parkingmap_points')) installClusterRings(maps, colours); });
+      box.addEventListener('change', e => {
+        const key = e.target.dataset.state; if (!key) return;
+        state[key] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+        apply();
+      });
+      window.__parkingMapState = state;
+    }
+
+    // revalidate: a regenerated style next to a cached copy must not be served stale
+    fetch(variant.style, { cache: 'no-cache' }).then(r => r.json()).then(raw => {
+      const style = labels ? raw : withoutLabels(raw);
+      // tile paths served by this page's own server (the aerial-image relay) are written without a host
+      for (const source of Object.values(style.sources)) {
+        // "/path" means "next to this page", so the same style works at a server root and in a subfolder
+        // (GitHub Pages). Static ".pbf.gz" tiles go through the srkgz protocol, which unpacks them.
+        const beside = u => decodeURI(new URL(u.slice(1), location.href).href);
+        if (source.tiles) source.tiles = source.tiles.map(u => !u.startsWith('/') ? u : (u.endsWith('.pbf.gz') ? 'srkgz://' : '') + beside(u));
+        if (typeof source.data === 'string' && source.data.startsWith('/')) source.data = beside(source.data);
+      }
+      if (skip.length) {
+        style.layers = style.layers.filter(l => !skipped(l.metadata?.['strassenraumkarte:qgis-effect']));
+        const custom = style.metadata?.['strassenraumkarte:custom-effects'];
+        if (custom) style.metadata['strassenraumkarte:custom-effects'] = custom.filter(e => !skipped(e.keys));
+      }
+      // MapLibre 5+ requires absolute sprite and glyph URLs; the style keeps them page-relative.
+      const absolute = url => url.startsWith('{') ? url : decodeURI(new URL(url, location.href).href);
+      if (typeof style.sprite === 'string') style.sprite = absolute(style.sprite);
+      else if (Array.isArray(style.sprite)) style.sprite = style.sprite.map(s => ({ ...s, url: absolute(s.url) }));
+      if (style.glyphs) style.glyphs = absolute(style.glyphs);
+      const parts = segments(style.layers);
+      const maps = parts.map((part, index) => {
+        let container = 'map';
+        if (index > 0) {
+          const div = document.createElement('div');
+          div.className = 'map-group';
+          div.id = `map-${index}`;
+          div.style.zIndex = String(index);
+          if (part.group !== null) div.style.opacity = String(part.group);
+          document.getElementById('info').before(div);
+          container = div.id;
+        } else if (part.group !== null) {
+          document.getElementById('map').style.opacity = String(part.group);
+        }
+        return new maplibregl.Map({
+          minZoom: style.metadata?.['strassenraumkarte:static']?.min_zoom ?? 0,   // a static copy has no tiles below this
+          container,
+          style: styleFor(style, part),
+          center: style.center ?? [13.4, 52.505], // Neukölln reference area unless the style says otherwise
+          zoom: style.zoom ?? 15,
+          hash: index === 0,
+          interactive: index === 0,
+          attributionControl: index === 0 ? undefined : false,
+          // lets canvas.toDataURL() capture the WebGL buffer for screenshots (v4 read it from the top level)
+          canvasContextAttributes: { preserveDrawingBuffer: true },
+          preserveDrawingBuffer: true,
+        });
+      });
+      const map = maps[0];
+      window.map = map;
+      window.__maps = maps;
+      map.addControl(new maplibregl.NavigationControl());
+      const sync = () => {
+        const camera = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+        for (const other of maps.slice(1)) other.jumpTo(camera);
+      };
+      map.on('move', sync);
+      sync();
+      effects?.install(maps, maplibregl, style);
+      if (variant.parkingmap) installParkingMapControls(maps, style);
+
+      let loaded = 0;
+      for (const m of maps) {
+        m.on('load', () => {
+          if (++loaded < maps.length) return;
+          diagnostics.loaded = true;
+          diagnostics.sourceTypes = Object.values(style.sources).map(source => source.type);
+          // the Parkraumkarte adds one inline GeoJSON source (the white veil over the basemap)
+          const vectorOnly = diagnostics.sourceTypes.every(type => type === 'vector' || (variant.parkingmap && (type === 'geojson' || type === 'raster')));
+          status.textContent = vectorOnly
+            ? 'Vector-only MVT sources loaded; waiting for visible tiles…'
+            : `Unexpected source types: ${diagnostics.sourceTypes.join(', ')}`;
+        });
+        m.on('error', (event) => {
+          const message = String(event.error?.message || event.error || 'unknown MapLibre error');
+          diagnostics.errors.push(message);
+          status.textContent = `MapLibre error: ${message}`;
+          console.error('MapLibre error:', event.error);
+        });
+      }
+      map.on('idle', () => {
+        diagnostics.idle = true;
+        status.textContent = diagnostics.errors.length
+          ? `Loaded with ${diagnostics.errors.length} MapLibre error(s); see console.`
+          : 'Vector-only MVT sources loaded.';
+      });
+    });
+  </script>
+</body>
+</html>
