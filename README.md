@@ -146,6 +146,41 @@ and points under `data/parking/`. Publication keeps the prior GeoJSON in
 `data/parking/rollback/`; see [`docs/PARKING_RULE_CHECKLIST.md`](docs/PARKING_RULE_CHECKLIST.md)
 for the pinned upstream revision and rule mapping.
 
+### Parkraumkarte (parking map) for another city — Munich pilot
+
+The original project also publishes a Parkraumkarte (parking-space density, lots, parking lanes with
+capacities) on a muted Straßenraumkarte basemap. This fork rebuilds it for MapLibre from the street-parking
+generation plus a few open-data tables. First run: the 4 × 4 km east of the Isar in Munich (Haidhausen,
+Au, south Bogenhausen, west Berg am Laim), automated only, no manual kerb editing.
+
+```bash
+export DB_NAME=strassenraumkarte_muc            # keep the Berlin database untouched
+./data/munich/fetch.sh                          # cars per Stadtbezirk, residents per Stadtbezirksteil, boundaries (dl-de/by-2.0)
+curl -fLo data/osm/oberbayern-latest.osm.pbf https://download.geofabrik.de/europe/germany/bayern/oberbayern-latest.osm.pbf
+./run.sh --setup-db
+./run.sh --data data/osm/oberbayern-latest.osm.pbf --bbox 11.5645,48.1044,11.6295,48.1476 --skip-render   # core + 400 m
+./data/build_parking.sh --data data/osm/extract_oberbayern-latest.osm.pbf --bbox 11.5645,48.1044,11.6295,48.1476   # prints GEN
+./data/load_parking_cars.sh data/parking/GEN/street_parking_points.geojson   # not --publish: that would replace Berlin's cars
+./data/build_parkingmap.sh --generation GEN --bbox 11.570,48.108,11.624,48.144   # core area for the density cells
+python3 scripts/build_parkingmap_style.py       # web/style.parkingmap.json (Munich latitude, veil, parking layers)
+./render/serve_mvt.sh &  ./render/serve_web.py       # then open http://127.0.0.1:8080/?variant=p
+```
+
+Always pass the osmium extract to `build_parking.sh` (it imports every tagged way of the file it gets).
+The metre work of the parking SQL runs in the UTM zone derived from the bbox (`--utm-srid` overrides it).
+Layers (`data/processing/sql/parkingmap/`, tunables in `params/params_parkingmap.sql`):
+
+- `parkingmap_lanes` — kerb-side parking lines per segment with capacity (mapped or length ÷ vehicle spacing), raster z17+.
+- `parkingmap_lots` / `parkingmap_lot_labels` — `amenity=parking` lots and garages; capacity mapped or estimated from area (25 m² per space, 30 m² per level in garages), labelled `~N` when estimated.
+- Munich only: the city's surveyed kerb sides (`data/munich/parkseiten.geojson`, "Parkseiten", inside the parking-management zones) are merged by `parkingmap_01b_parkseiten.sql`: each Parkseite is attached to the OSM way side it runs along; where the survey covers at least half of a way side its count and regulation replace the OSM-derived number (`capacity_source = 'survey'`), sides without OSM parking data get the surveyed lines as lanes of `source_type = 'parkseite'`, and streets with neither OSM tags nor a survey are listed in `parkingmap_nodata` (drawn grey dotted). The page offers the parking lanes from three sources, switchable by radio button: combined, the city's Parkseiten only (`parkingmap_survey`, one line per surveyed kerb side), or OSM only (the `*_osm` columns). A background selector offers the muted map, the full Straßenraumkarte with its drawn parked cars, or the Bavarian orthophoto (DOP20 WMS of the Bayerische Vermessungsverwaltung, CC BY 4.0) to compare the lanes with the parked cars on the ground.
+- `parkingmap_density_hex` — 100 m hexagons: spaces (street + lots) per private car within 350 m. Cars come from the Stadtbezirk rate × residents, which are distributed from the Stadtbezirksteil totals (2017, rescaled to the latest year) over residential buildings by floor area.
+
+- Discs (`web/data/parkingmap_points.geojson`, written by `scripts/build_parkingmap_points.py` at the end of `build_parkingmap.sh`): every OSM lot and every entry of Parkraumwende München's garage list as one clustered set of points. Overlapping discs merge into a ring with their number, split by source; zooming in splits them up. A list entry and an OSM lot of the same kind within 40 m are linked as one garage and shown together in the popup.
+
+On the page colour means source everywhere: purple = City of Munich, orange = OpenStreetMap, blue = Parkraumwende. The letter is the kind (P, PH, TG). Kerb lines are experimental, off at start and drawn from zoom 16; their submenu offers the city's survey, the OSM calculation or both combined.
+
+Data: © OpenStreetMap contributors (ODbL); statistics, boundaries and Parkseiten Landeshauptstadt München, opendata.muenchen.de (dl-de/by-2.0); garage list Parkraumwende München, data.parkraumwende.de (CC BY 4.0). See `data/munich/README.md`.
+
 ### Interactive preview
 
 Serve the tile directory with a small local server that also lists PBFs under `data/osm` and can start `./run.sh` from the map UI (draw a BBOX, pick a local PBF or Geofabrik URL):
