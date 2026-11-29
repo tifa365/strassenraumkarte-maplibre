@@ -91,4 +91,6 @@ SELECT 'lot labels: ' || count(*) || ' (' || count(*) FILTER (WHERE capacity IS 
 SELECT 'buildings with residents: ' || count(*) || ', residents ' || round(sum(residents)) || ', cars ' || round(sum(cars)) FROM parkingmap_building_cars;
 SELECT 'density cells: ' || count(*) || ' (' || string_agg(band || '=' || n, ', ' ORDER BY band) || ')' FROM (SELECT band, count(*) n FROM parkingmap_density_hex GROUP BY 1) q;
 SQL
+# the lots as points for the clustered discs of the web map (with Parkraumwende's list, if fetched)
+python3 "$ROOT/scripts/build_parkingmap_points.py"
 log "Done."
