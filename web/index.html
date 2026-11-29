@@ -53,6 +53,7 @@
     #parkingmap-controls .submenu[hidden] { display: none; }
     #parkingmap-controls .zoom-hint { display: flex; align-items: center; gap: 10px; margin: 2px 0 6px; padding: 7px 9px; border-radius: 9px; background: #fff3dc; color: #6b3a00; font-size: 12px; line-height: 1.35; }
     #parkingmap-controls .zoom-hint[hidden] { display: none; }
+    #parkingmap-controls .submenu .explain { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.35; color: #4a5059; }
     #parkingmap-controls .zoom-hint span { flex: 1; }
     #parkingmap-controls .zoom-hint button { flex: none; padding: 5px 10px; border: 0; border-radius: 7px; background: #8a4b00; color: #fff; font: 600 12px/1.2 inherit; font-family: inherit; cursor: pointer; }
     #parkingmap-controls .zoom-hint button:hover { background: #6b3a00; }
@@ -453,6 +454,7 @@
       const meta = style.metadata?.[KEY] || {};
       const colours = meta.source_colours || {};
       const hasGarages = Boolean(meta.has_list);
+      const densityMaxZoom = meta.density_max_zoom ?? 16;   // the density cells are drawn below this zoom
       const laneZoom = meta.lane_zoom ?? 16;   // kerb lines are drawn from this zoom (scripts/build_parkingmap_style.py)
       // kerb lines are experimental and start switched off
       const state = { city: true, parkraumwende: hasGarages, osm: true, lanes: false, laneSource: 'lanes', density: false, background: 'muted' };
@@ -479,7 +481,7 @@
         `<h2>Darstellung</h2>` +
         toggle('lanes', ICON_LAYERS, 'Parkstreifen', '<em class="experimental">Experimentell</em>') +
         `<div class="submenu" data-for="lanes" hidden>` +
-        `<div class="zoom-hint" hidden><span>Parkstreifen sind erst ab Zoomstufe ${laneZoom} zu sehen.</span>` +
+        `<div class="zoom-hint" data-hint="lanes" hidden><span>Parkstreifen sind erst ab Zoomstufe ${laneZoom} zu sehen.</span>` +
         `<button type="button" data-action="zoom-to-lanes">Hineinzoomen</button></div>` +
         [['survey', colours.city, 'Stadt München', 'Erhebung der Parkseiten'],
          ['lanes_osm', colours.osm, 'OSM-Kalkulation', 'aus OpenStreetMap berechnet'],
@@ -488,6 +490,10 @@
             `${state.laneSource === value ? ' checked' : ''}><i style="background:${colour}"></i><span><b>${title}</b><small>${text}</small></span></label>`).join('') +
         `</div>` +
         toggle('density', ICON_CELLS, 'Stellplatzdichte') +
+        `<div class="submenu" data-for="density" hidden>` +
+        `<div class="zoom-hint" data-hint="density" hidden><span>Die Stellplatzdichte ist eine Übersicht und nur bis Zoomstufe ${densityMaxZoom} zu sehen.</span>` +
+        `<button type="button" data-action="zoom-to-density">Herauszoomen</button></div>` +
+        `<p class="explain">Stellplätze je privatem Pkw im Umkreis von 350 m: rot = knapp, grün = mehr Plätze als Autos. Nur im Pilotgebiet.</p></div>` +
         `<h2>Hintergrund</h2>` +
         `<select data-state="background" aria-label="Hintergrund">` +
         `<option value="muted">Karte hell</option>` +
@@ -545,13 +551,19 @@
         }
       };
       // Kerb lines switched on in the overview show nothing. Say why and offer the zoom; never zoom unasked.
-      const showZoomHint = () => { box.querySelector('.zoom-hint').hidden = !(state.lanes && maps[0].getZoom() < laneZoom); };
+      // The density cells have the opposite limit: an overview that ends where the kerb lines begin.
+      const showZoomHint = () => {
+        box.querySelector('[data-hint="lanes"]').hidden = !(state.lanes && maps[0].getZoom() < laneZoom);
+        box.querySelector('[data-hint="density"]').hidden = !(state.density && maps[0].getZoom() >= densityMaxZoom);
+      };
       maps[0].on('zoomend', showZoomHint);
       box.addEventListener('click', e => {
         if (e.target.dataset.action === 'zoom-to-lanes') maps[0].easeTo({ zoom: laneZoom + 0.2 });   // at the current centre
+        if (e.target.dataset.action === 'zoom-to-density') maps[0].easeTo({ zoom: densityMaxZoom - 1.5 });
       });
       const apply = () => {
         box.querySelector('.submenu[data-for="lanes"]').hidden = !state.lanes;
+        box.querySelector('.submenu[data-for="density"]').hidden = !state.density;
         showZoomHint();
         const shown = parkingLaneGroup(state);
         for (const g of ['lanes', 'survey', 'lanes_osm']) setGroup(g, g === shown);

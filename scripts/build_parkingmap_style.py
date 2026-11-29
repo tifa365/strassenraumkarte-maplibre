@@ -55,6 +55,7 @@ COUNT_OPACITY = ["case", ["has", "capacity"], 1, 0.75]   # "k. A." a little ligh
 # the OSM colour instead of white.
 IS_CONFIRMED = ["==", ["get", "agrees"], True]
 COUNT_TEXT_LIST = ["case", IS_CONFIRMED, "", COUNT_TEXT]
+DENSITY_MAX_ZOOM = 16    # the density cells are an overview: drawn below this zoom only (metadata density_max_zoom)
 LANE_ZOOM = 16           # kerb lines are drawn from here; web/index.html reads it (metadata lane_zoom) for its zoom hint
 LOT_AREA_ZOOM = 16       # below this an OSM lot is a disc (point_layers), from here its real area
 # Parkraumwende München's list of garages and car parks (scripts/build_parkraumwende_garages.py): blue discs,
@@ -104,11 +105,11 @@ def parking_layers() -> list[dict[str, Any]]:
                       " " + UNKNOWN]]
     layers = [
         layer("density-fill", "density", type="fill", source="parkingmap_density_hex",
-              **{"source-layer": "parkingmap_density_hex"}, maxzoom=16,
+              **{"source-layer": "parkingmap_density_hex"}, maxzoom=DENSITY_MAX_ZOOM,
               layout={"visibility": "none"},   # off until switched on in the menu; hidden here, not after loading, so they never flash up
               paint={"fill-color": band_colour, "fill-opacity": 0.55}),
         layer("density-outline", "density", type="line", source="parkingmap_density_hex",
-              **{"source-layer": "parkingmap_density_hex"}, maxzoom=16,
+              **{"source-layer": "parkingmap_density_hex"}, maxzoom=DENSITY_MAX_ZOOM,
               layout={"visibility": "none"},
               paint={"line-color": "#ffffff", "line-width": 0.6, "line-opacity": 0.6}),
         layer("lots-fill", "lots", type="fill", source="parkingmap_lots", **{"source-layer": "parkingmap_lots"},
@@ -245,7 +246,7 @@ def build(style: dict[str, Any], latitude: float, center: list[float], zoom: flo
     out["metadata"] = {**out.get("metadata", {}), GROUP_KEY: {
         "latitude": latitude, "mercator_scale": round(scale, 5), "px_per_m_factor": round(factor, 5),
         "groups": ["density", "lots", "points", "lanes", "lanes_osm", "survey", "luftbild", "cars"],
-        "source_colours": SOURCE_COLOURS, "lane_zoom": LANE_ZOOM,
+        "source_colours": SOURCE_COLOURS, "lane_zoom": LANE_ZOOM, "density_max_zoom": DENSITY_MAX_ZOOM,
         "lane_sources": {"lanes": "OSM + Stadt (kombiniert)", "survey": "nur amtliche Parkseiten", "lanes_osm": "nur OSM"}, "bands": BANDS, "dash": DASH, "veil_opacity": veil,
         "colours": {"special_use_core": CORE, "no_stopping": RED, "no_data": GREY}}}
     base = next(iter(style["sources"].values()))["tiles"][0].split("/{z}")[0].rsplit("/", 1)[0]

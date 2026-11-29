@@ -57,6 +57,7 @@
         "parkraumwende": "#1456b8"
       },
       "lane_zoom": 16,
+      "density_max_zoom": 16,
       "lane_sources": {
         "lanes": "OSM + Stadt (kombiniert)",
         "survey": "nur amtliche Parkseiten",
