@@ -69,6 +69,52 @@ CROSS JOIN LATERAL ST_Dump(ST_CollectionExtract(CASE WHEN x.geom_utm IS NULL THE
 WHERE ST_Length((d).geom)>0.01;
 ALTER TABLE parking_lane_cut2 DROP COLUMN geom_utm;
 ALTER TABLE parking_lane_cut2 RENAME COLUMN cut_geom TO geom_utm;
+
+-- Street junctions: nobody may park in a junction or within 5 m of it (StVO § 12 (3) 1).
+-- A way is not split where a side street joins it, so without this cut its parking lane runs
+-- straight across the mouth of every side street.
+-- A junction is a node where three or more carriageway ends meet. Around it each street b
+-- clears its own carriageway plus the 5 m on both sides (flat ends: a side street that ends at
+-- the junction clears only its own side of the through street). The lanes of the other streets
+-- at that node are cut by it; a street does not cut its own continuation (same name).
+\set junction_clear_m 5
+\set junction_reach_m 40
+DROP TABLE IF EXISTS junction_cuts;
+CREATE TABLE junction_cuts AS
+WITH nodes AS (
+  SELECT r.osm_id, r.name, r.geom_utm, r.width_m, e.value::bigint AS node_id, e.ordinality::int AS idx,
+         jsonb_array_length(r.node_ids) AS n
+  FROM source_roads r CROSS JOIN LATERAL jsonb_array_elements_text(r.node_ids) WITH ORDINALITY e
+  WHERE r.highway IN ('trunk','primary','secondary','tertiary','residential','unclassified','living_street','road',
+                      'trunk_link','primary_link','secondary_link','tertiary_link')
+    AND GeometryType(r.geom_utm)='LINESTRING' AND jsonb_array_length(r.node_ids)=ST_NPoints(r.geom_utm)
+), junctions AS (
+  SELECT node_id FROM nodes GROUP BY node_id HAVING sum(CASE WHEN idx IN (1,n) THEN 1 ELSE 2 END) >= 3
+)
+SELECT row_number() OVER () AS cut_id, n.node_id, n.osm_id, n.name,
+       ST_Buffer(ST_Intersection(n.geom_utm, ST_Buffer(ST_PointN(n.geom_utm,n.idx), :junction_reach_m)),
+                 GREATEST(n.width_m/2,2) + :junction_clear_m, 'endcap=flat join=round') AS geom_utm
+FROM nodes n JOIN junctions j USING (node_id);
+CREATE INDEX junction_cuts_geom_idx ON junction_cuts USING gist(geom_utm);
+ANALYZE junction_cuts;
+
+DROP TABLE IF EXISTS parking_lane_cut3;
+CREATE TABLE parking_lane_cut3 AS
+SELECT c.*, (d).geom AS cut_geom
+FROM parking_lane_cut2 c LEFT JOIN LATERAL (
+  SELECT ST_UnaryUnion(ST_Collect(x.geom_utm)) AS geom_utm
+  FROM junction_cuts x
+  WHERE x.geom_utm && c.geom_utm AND x.osm_id <> c.osm_id AND x.name IS DISTINCT FROM c.name
+    AND c.node_ids @> to_jsonb(x.node_id)
+) x ON true
+CROSS JOIN LATERAL ST_Dump(ST_CollectionExtract(CASE WHEN x.geom_utm IS NULL THEN c.geom_utm ELSE ST_Difference(c.geom_utm,x.geom_utm) END,2)) d
+WHERE ST_Length((d).geom)>0.01;
+INSERT INTO diagnostics(stage,code,detail)
+SELECT 'obstructions','junction_cut_m',round((SELECT sum(ST_Length(geom_utm)) FROM parking_lane_cut2) - (SELECT sum(ST_Length(cut_geom)) FROM parking_lane_cut3))::text;
+DROP TABLE parking_lane_cut2;
+ALTER TABLE parking_lane_cut3 RENAME TO parking_lane_cut2;
+ALTER TABLE parking_lane_cut2 DROP COLUMN geom_utm;
+ALTER TABLE parking_lane_cut2 RENAME COLUMN cut_geom TO geom_utm;
 CREATE INDEX parking_lane_cut2_geom_idx ON parking_lane_cut2 USING gist(geom_utm);
 ANALYZE parking_lane_cut2;
 
