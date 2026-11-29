@@ -290,6 +290,7 @@ postgres:
         name: text
         capacity: int4
         capacity_mapped: int4
+        capacity_from_node: int8
         estimated: bool
         area_m2: int4
         levels: int4
