@@ -7,7 +7,7 @@ CREATE TABLE separate_parking_lines (
   osm_type text NOT NULL, osm_id bigint NOT NULL, source_type text NOT NULL,
   side text, parking text, orientation text, width_m numeric, mapped_capacity numeric,
   condition_class text, vehicle_designated text, vehicle_excluded text, markings text, markings_type text,
-  geom_utm geometry(LineString,25833) NOT NULL
+  geom_utm geometry(LineString,:utm_srid) NOT NULL
 );
 
 -- A mapped parking_space node is one space.  Other explicitly roadside nodes
@@ -23,7 +23,7 @@ SELECT 'node',n.osm_id,'separate_node',NULL,
          ST_Translate(p,cos(az+pi()/2)*-1.25,sin(az+pi()/2)*-1.25),
          ST_Translate(p,cos(az+pi()/2)*1.25,sin(az+pi()/2)*1.25))
 FROM raw_nodes n
-CROSS JOIN LATERAL (SELECT ST_Transform(ST_SetSRID(n.geom,3857),25833) AS p) q
+CROSS JOIN LATERAL (SELECT ST_Transform(ST_SetSRID(n.geom,3857),:utm_srid) AS p) q
 CROSS JOIN LATERAL (SELECT r.geom_utm,ST_ClosestPoint(r.geom_utm,q.p) AS cp,
                            ST_Azimuth(ST_StartPoint(r.geom_utm),ST_EndPoint(r.geom_utm)) AS az
                     FROM source_roads r
@@ -40,7 +40,7 @@ WHERE n.tags->>'amenity'='parking_space'
 -- lot) is NOT eligible; it additionally needs one of the roadside `parking`
 -- values, matching the plan's "do not expand into off-street car parks" rule.
 WITH polys AS (
- SELECT w.osm_id,w.tags,ST_MakePolygon(ST_AddPoint(ST_Transform(ST_SetSRID(w.geom,3857),25833),ST_StartPoint(ST_Transform(ST_SetSRID(w.geom,3857),25833)))) AS poly
+ SELECT w.osm_id,w.tags,ST_MakePolygon(ST_AddPoint(ST_Transform(ST_SetSRID(w.geom,3857),:utm_srid),ST_StartPoint(ST_Transform(ST_SetSRID(w.geom,3857),:utm_srid)))) AS poly
  FROM raw_ways w WHERE w.is_area AND ST_IsClosed(w.geom)
    AND w.tags->>'amenity'='parking'
    AND w.tags->>'parking' IN ('street_side','lane','on_kerb','half_on_kerb','shoulder')

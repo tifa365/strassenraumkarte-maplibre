@@ -4,15 +4,16 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT/data/db_config.sh"
 SQL_DIR="$ROOT/data/processing/sql"; PARKING_DIR="$ROOT/data/parking"
 IMPORT_LUA="$ROOT/data/lua/parking_import.lua"; CURRENT="$PARKING_DIR/street_parking_points_processed.geojson"
-DATA=""; BBOX=""; RESUME=""; PUBLISH=""
+DATA=""; BBOX=""; RESUME=""; PUBLISH=""; UTM_SRID=""
 STAGES=(parking_01_normalize.sql parking_02_lanes.sql parking_03_obstructions.sql parking_04_separate.sql parking_05_points.sql)
-usage(){ echo "Usage: $0 --data PBF [--bbox xmin,ymin,xmax,ymax] [--resume ID] | $0 --publish ID"; }
+usage(){ echo "Usage: $0 --data PBF [--bbox xmin,ymin,xmax,ymax] [--utm-srid N] [--resume ID] | $0 --publish ID"; }
 while [[ $# -gt 0 ]]; do
  case "$1" in
   --data) DATA=${2:?--data requires a file}; shift 2;;
   --bbox) BBOX=${2:?--bbox requires four coordinates}; shift 2;;
   --resume) RESUME=${2:?--resume requires an id}; shift 2;;
   --publish) PUBLISH=${2:?--publish requires an id}; shift 2;;
+  --utm-srid) UTM_SRID=${2:?--utm-srid requires an EPSG code}; shift 2;;
   -h|--help) usage; exit 0;; *) echo "Unknown option: $1" >&2; usage >&2; exit 2;;
  esac
 done
@@ -52,12 +53,22 @@ if not all(math.isfinite(x) for x in v) or v[0] >= v[2] or v[1] >= v[3] or not (
     raise SystemExit('Invalid bbox extent: require finite WGS84 xmin<xmax and ymin<ymax')
 PY
 fi
+# Metre operations run in the ETRS89 / UTM zone of the data (25832 for Munich, 25833 for
+# Berlin); derived from the bbox or the PBF extent unless --utm-srid overrides it.
+if [[ -z "$UTM_SRID" ]]; then
+ if [[ -n "$BBOX" ]]; then
+   UTM_SRID=$(python3 -c 'import sys,math; v=[float(x) for x in sys.argv[1].split(",")]; print(25800+int(math.floor(((v[0]+v[2])/2+180)/6))+1)' "$BBOX")
+ else
+   UTM_SRID=$(osmium fileinfo -e -g data.bbox "$DATA" 2>/dev/null | python3 -c 'import sys,math; v=[float(x) for x in sys.stdin.read().replace("(","").replace(")","").split(",")]; print(25800+int(math.floor(((v[0]+v[2])/2+180)/6))+1)' 2>/dev/null || echo 25833)
+ fi
+fi
+[[ "$UTM_SRID" =~ ^258(0[1-9]|[12][0-9]|3[0-9]|4[0-9]|5[0-9]|60)$ ]] || { echo "Unsupported UTM SRID: $UTM_SRID" >&2; exit 2; }
 command -v osm2pgsql >/dev/null || { echo "osm2pgsql is required." >&2; exit 1; }; command -v psql >/dev/null || { echo "psql is required." >&2; exit 1; }; command -v osmium >/dev/null || { echo "osmium is required." >&2; exit 1; }
 SHA=$(shasum -a 256 "$DATA" | awk '{print $1}'); HEADER_TS=$(osmium fileinfo -e -j "$DATA" 2>/dev/null | python3 -c 'import json,sys; h=json.load(sys.stdin).get("header",{}); print(h.get("timestamp") or h.get("option",{}).get("timestamp") or h.get("option",{}).get("osmosis_replication_timestamp") or "unknown")')
 UPSTREAM="$PARKING_DIR/reference/upstream/street_parking.py"
 [[ -f "$UPSTREAM" ]] || { mkdir -p "$(dirname "$UPSTREAM")"; git clone -q https://github.com/SupaplexOSM/street_parking.py.git "$PARKING_DIR/reference/upstream"; (cd "$PARKING_DIR/reference/upstream" && git checkout -q 96debe3635ff7c63800d968270db7ae3b21c48e0); }
 UPSTREAM_SHA=$(shasum -a 256 "$UPSTREAM" | awk '{print $1}'); CODE_SHA=$({ shasum -a 256 "$ROOT/data/build_parking.sh" "$ROOT/data/lua/parking_import.lua" "$ROOT/data/parking_export.py"; find "$ROOT/data/processing/sql" -name 'parking_*.sql' -print0 | sort -z | xargs -0 shasum -a 256; } | shasum -a 256 | awk '{print $1}')
-PARAMS='{"round_method":"floor","width_parallel":2,"width_diagonal":4.5,"width_perpendicular":5,"car_distance_parallel":5.2,"car_distance_diagonal":3.1,"car_distance_perpendicular":2.5,"car_length":4.4,"car_width":1.8,"bus_distance_parallel":12,"bus_distance_diagonal":5,"bus_distance_perpendicular":4,"area_parking_place":12,"buffer_driveway":4,"buffer_bus_stop":15,"buffer_traffic_signals":0,"buffer_crossing_protected":3,"buffer_crossing_primary":4.5,"buffer_crossing_marked":2,"buffer_turning_circle":10,"buffer_turning_loop":15,"appearance_version":"appearance-v1"}'
+PARAMS='{"round_method":"floor","width_parallel":2,"width_diagonal":4.5,"width_perpendicular":5,"car_distance_parallel":5.2,"car_distance_diagonal":3.1,"car_distance_perpendicular":2.5,"car_length":4.4,"car_width":1.8,"bus_distance_parallel":12,"bus_distance_diagonal":5,"bus_distance_perpendicular":4,"area_parking_place":12,"buffer_driveway":4,"buffer_bus_stop":15,"buffer_traffic_signals":0,"buffer_crossing_protected":3,"buffer_crossing_primary":4.5,"buffer_crossing_marked":2,"buffer_turning_circle":10,"buffer_turning_loop":15,"appearance_version":"appearance-v1","utm_srid":'$UTM_SRID'}'
 if [[ -n "$RESUME" ]]; then
  GEN="$RESUME"; [[ "$GEN" =~ ^[0-9a-f]{16,64}$ ]] || { echo "Invalid resume id." >&2; exit 2; }
  STAGE_DIR="$PARKING_DIR/$GEN"; MANIFEST="$STAGE_DIR/manifest.json"; [[ -f "$MANIFEST" ]] || { echo "Resume manifest missing." >&2; exit 1; }
@@ -130,7 +141,7 @@ PY
   rm -f "$LOCK/pid"; rmdir "$LOCK" 2>/dev/null || true
 }
 trap cleanup_build_lock EXIT
-PSQL=(psql --no-psqlrc -X -U "$DB_USER" -h "$DB_HOST" -p "$DB_PORT" -d "$DB_NAME" -v ON_ERROR_STOP=1 -v "schema=$SCHEMA")
+PSQL=(psql --no-psqlrc -X -U "$DB_USER" -h "$DB_HOST" -p "$DB_PORT" -d "$DB_NAME" -v ON_ERROR_STOP=1 -v "schema=$SCHEMA" -v "utm_srid=$UTM_SRID")
 if [[ -z "$RESUME" ]]; then
  "${PSQL[@]}" -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE SCHEMA IF NOT EXISTS \"$SCHEMA\";"
  osm2pgsql -c --slim -H "$DB_HOST" -P "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" --schema "$SCHEMA" -O flex -S "$IMPORT_LUA" "$DATA"

@@ -14,7 +14,7 @@ def psql(schema, sql=None, file=None):
     cmd = ["psql", "--no-psqlrc", "-X", "-At", "-h", os.environ.get("DB_HOST", "localhost"),
            "-p", os.environ.get("DB_PORT", "5433"), "-U", os.environ.get("DB_USER", "postgres"),
            "-d", os.environ.get("DB_NAME", "strassenraumkarte"), "-v", "ON_ERROR_STOP=1",
-           "-v", f"schema={schema}"]
+           "-v", f"schema={schema}", "-v", "utm_srid=25833"]
     if sql is not None:
         cmd += ["-c", sql]
     else:

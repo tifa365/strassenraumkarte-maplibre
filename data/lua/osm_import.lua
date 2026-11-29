@@ -104,6 +104,24 @@ local layers = {
         },
         geometries = { "polygon", "way", "node" }
     },
+    -- off-street parking lots and garages (Parkraumkarte: capacity labels, density)
+    parking_lot = {
+        attributes = {
+            'amenity',
+            'parking',
+            'capacity',
+            'access',
+            'name',
+            'fee',
+            'operator',
+            'location',
+            'parking:levels',
+            'building',
+            'building:levels',
+            'layer',
+        },
+        geometries = { "polygon", "node" }
+    },
     pitch = {
         attributes = {
             'sport',
@@ -1947,6 +1965,11 @@ function osm2pgsql.process_way(object)
         process_parking_highway_area(object, object:as_polygon(), tables.highway_area, layers.highway_area.attributes)
     end
 
+    -- parking_lot (off-street lots and garages, for the Parkraumkarte)
+    if object.tags.amenity == 'parking' and object.is_closed then
+        process(object, object:as_polygon(), tables.parking_lot_polygon, layers.parking_lot.attributes)
+    end
+
     -- railway
     if is_in(object.tags.railway, {'abandoned', 'construction', 'disused', 'funicular', 'light_rail', 'miniature', 'monorail', 'narrow_gauge', 'rail', 'subway', 'tram'}) then
         process(object, object:as_linestring(), tables.railway_way, layers.railway.attributes)
@@ -2062,6 +2085,13 @@ function osm2pgsql.process_relation(object)
             end
         end
 
+        -- parking_lot (off-street lots and garages, for the Parkraumkarte)
+        if object.tags.amenity == 'parking' then
+            for geom in mp:geometries() do
+                process(object, geom, tables.parking_lot_polygon, layers.parking_lot.attributes)
+            end
+        end
+
         -- bridge
         if object.tags.man_made == 'bridge' then
             for geom in mp:geometries() do
@@ -2122,6 +2152,11 @@ function osm2pgsql.process_node(object)
     -- playground
     if object.tags.playground then
         process(object, object:as_point(), tables.playground_node, layers.playground.attributes)
+    end
+
+    -- parking_lot (off-street lots and garages mapped as a node, for the Parkraumkarte)
+    if object.tags.amenity == 'parking' then
+        process(object, object:as_point(), tables.parking_lot_node, layers.parking_lot.attributes)
     end
 
     -- traffic_sign

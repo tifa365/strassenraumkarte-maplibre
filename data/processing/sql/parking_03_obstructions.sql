@@ -3,27 +3,27 @@ SET search_path TO :"schema", public;
 
 DROP TABLE IF EXISTS parking_obstructions;
 CREATE TABLE parking_obstructions AS
-SELECT 'crossing'::text AS kind, NULL::text AS side, NULL::text AS road_name, ST_Transform(ST_SetSRID(geom,3857),25833) AS geom_utm,
+SELECT 'crossing'::text AS kind, NULL::text AS side, NULL::text AS road_name, ST_Transform(ST_SetSRID(geom,3857),:utm_srid) AS geom_utm,
        CASE WHEN tags->>'crossing' IN ('zebra','traffic_signals') OR tags->>'crossing_ref'='zebra' THEN 4.5
             WHEN tags->>'crossing'='marked' THEN 2 ELSE 0 END::double precision AS radius_m
 FROM raw_nodes WHERE tags->>'highway'='crossing' OR tags->>'crossing' IS NOT NULL
 UNION ALL
-SELECT 'crossing_protected',CASE WHEN COALESCE(tags->>'crossing:kerb_extension',tags->>'crossing:buffer_marking',tags->>'crossing:buffer_protection') IN ('left','right') THEN COALESCE(tags->>'crossing:kerb_extension',tags->>'crossing:buffer_marking',tags->>'crossing:buffer_protection') END,NULL,ST_Transform(ST_SetSRID(geom,3857),25833),3 FROM raw_nodes
+SELECT 'crossing_protected',CASE WHEN COALESCE(tags->>'crossing:kerb_extension',tags->>'crossing:buffer_marking',tags->>'crossing:buffer_protection') IN ('left','right') THEN COALESCE(tags->>'crossing:kerb_extension',tags->>'crossing:buffer_marking',tags->>'crossing:buffer_protection') END,NULL,ST_Transform(ST_SetSRID(geom,3857),:utm_srid),3 FROM raw_nodes
 WHERE tags->>'crossing:kerb_extension' IN ('left','right','both') OR tags->>'crossing:buffer_marking' IN ('left','right','both') OR tags->>'crossing:buffer_protection' IN ('left','right','both')
 UNION ALL
-SELECT 'signal',CASE tags->>'traffic_signals:direction' WHEN 'forward' THEN 'right' WHEN 'backward' THEN 'left' END,NULL,ST_Transform(ST_SetSRID(geom,3857),25833),0 FROM raw_nodes WHERE tags->>'highway'='traffic_signals'
+SELECT 'signal',CASE tags->>'traffic_signals:direction' WHEN 'forward' THEN 'right' WHEN 'backward' THEN 'left' END,NULL,ST_Transform(ST_SetSRID(geom,3857),:utm_srid),0 FROM raw_nodes WHERE tags->>'highway'='traffic_signals'
 UNION ALL
-SELECT 'turning',NULL,NULL,ST_Transform(ST_SetSRID(geom,3857),25833),CASE WHEN tags->>'highway'='turning_loop' THEN 15 ELSE 10 END
+SELECT 'turning',NULL,NULL,ST_Transform(ST_SetSRID(geom,3857),:utm_srid),CASE WHEN tags->>'highway'='turning_loop' THEN 15 ELSE 10 END
 FROM raw_nodes WHERE tags->>'highway' IN ('turning_circle','turning_loop')
 UNION ALL
-SELECT 'bus_stop',NULL,r.name,ST_Transform(ST_SetSRID(n.geom,3857),25833),15
-FROM raw_nodes n LEFT JOIN LATERAL (SELECT name FROM source_roads r ORDER BY r.geom_utm <-> ST_Transform(ST_SetSRID(n.geom,3857),25833) LIMIT 1) r ON true
+SELECT 'bus_stop',NULL,r.name,ST_Transform(ST_SetSRID(n.geom,3857),:utm_srid),15
+FROM raw_nodes n LEFT JOIN LATERAL (SELECT name FROM source_roads r ORDER BY r.geom_utm <-> ST_Transform(ST_SetSRID(n.geom,3857),:utm_srid) LIMIT 1) r ON true
 WHERE n.tags->>'highway'='bus_stop'
 UNION ALL
-SELECT 'obstacle',NULL,NULL,ST_Transform(ST_SetSRID(geom,3857),25833),2 FROM raw_nodes
+SELECT 'obstacle',NULL,NULL,ST_Transform(ST_SetSRID(geom,3857),:utm_srid),2 FROM raw_nodes
 WHERE tags->>'obstacle:parking'='yes' OR tags->>'amenity' IN ('bicycle_parking','motorcycle_parking','bicycle_rental','mobility_hub')
 UNION ALL
-SELECT 'obstacle_area',NULL,NULL,ST_Transform(ST_SetSRID(geom,3857),25833),1.6 FROM raw_ways
+SELECT 'obstacle_area',NULL,NULL,ST_Transform(ST_SetSRID(geom,3857),:utm_srid),1.6 FROM raw_ways
 WHERE tags->>'obstacle:parking'='yes' OR tags->>'leisure'='parklet' OR tags->>'traffic_calming'='kerb_extension'
    OR tags->>'amenity' IN ('bicycle_parking','motorcycle_parking','bicycle_rental','mobility_hub');
 CREATE INDEX parking_obstructions_geom_idx ON parking_obstructions USING gist(geom_utm);

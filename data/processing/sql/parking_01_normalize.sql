@@ -1,4 +1,5 @@
--- Supaplex street-parking port: source normalization (EPSG:25833).
+-- Supaplex street-parking port: source normalization (metre work in the UTM zone
+-- passed as psql variable utm_srid, e.g. :utm_srid for Berlin, 25832 for Munich).
 SET search_path TO :"schema", public;
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -115,7 +116,7 @@ WITH r AS (
            ELSE 4 END::numeric AS default_width
     FROM r
 )
-SELECT *, ST_Transform(geom_3857,25833) AS geom_utm,
+SELECT *, ST_Transform(geom_3857,:utm_srid) AS geom_utm,
        COALESCE(parking_number(tags->>'width:carriageway'),parking_number(tags->>'width'),parking_number(tags->>'est_width'),default_width) AS width_m,
        tags->>'oneway' AS oneway,
        tags->>'name' AS name

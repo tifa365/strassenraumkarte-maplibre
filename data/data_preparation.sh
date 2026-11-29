@@ -458,6 +458,10 @@ else
   echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO]    - [web] Ensure parking_cars exists (load cars with data/load_parking_cars.sh)..."
   run_sql "processing/sql/web/web_parking_cars_placeholder.sql"
 
+  # Martin needs every configured table; the Parkraumkarte tables are built by data/build_parkingmap.sh.
+  echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO]    - [web] Ensure the parkingmap_* tables exist (build with data/build_parkingmap.sh)..."
+  run_sql "processing/sql/web/web_parkingmap_placeholder.sql"
+
 fi
 
 echo "$(date +'%Y-%m-%d %H:%M:%S')  [INFO] Script completed."
