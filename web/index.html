@@ -121,7 +121,9 @@
       p: { style: 'style.parkingmap.json', lib: 'vendor/maplibre-gl/6.13.0/', parkingmap: true },
     };
     const params = new URLSearchParams(location.search);
-    const variant = VARIANTS[params.get('variant') || 'a'];
+    // A static copy of the page (scripts/build_static_parkraumkarte.py) names its variant on <html data-variant>.
+    const STATIC = 'static' in document.documentElement.dataset;
+    const variant = VARIANTS[params.get('variant') || document.documentElement.dataset.variant || 'a'];
     if (!variant) throw new Error(`unknown variant ${params.get('variant')}`);
     const labels = params.get('labels') !== '0';
     // ?skip=shapeburst leaves out every layer and custom effect implementing a matching QGIS
@@ -161,6 +163,13 @@
 
     const maplibregl = await loadMapLibre();
     window.maplibregl = maplibregl;
+    // Static tile files are stored gzipped (a file host cannot send Content-Encoding for them); unpack them
+    // here. A tile that does not exist is an empty tile, not an error.
+    maplibregl.addProtocol?.('srkgz', async (request, abort) => {
+      const response = await fetch(request.url.slice('srkgz://'.length), { signal: abort.signal });
+      if (!response.ok) return { data: new ArrayBuffer(0) };
+      return { data: await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() };
+    });
     const effects = variant.module ? await import(variant.module) : null;
 
     // QGIS applies a layer's opacity to the *flattened* layer: overlapping tree crowns merge
@@ -454,6 +463,9 @@
       const meta = style.metadata?.[KEY] || {};
       const colours = meta.source_colours || {};
       const hasGarages = Boolean(meta.has_list);
+      // PARKED: the Stellplatzdichte (density hexagons) is out of the menu and the legend for now. The
+      // layers, the data and the code below stay; set this to true to bring the switch back.
+      const SHOW_DENSITY = false;
       const densityMaxZoom = meta.density_max_zoom ?? 16;   // the density cells are drawn below this zoom
       const laneZoom = meta.lane_zoom ?? 16;   // kerb lines are drawn from this zoom (scripts/build_parkingmap_style.py)
       // kerb lines are experimental and start switched off
@@ -489,16 +501,16 @@
           .map(([value, colour, title, text]) => `<label><input type="radio" name="lane-source" data-state="laneSource" value="${value}"` +
             `${state.laneSource === value ? ' checked' : ''}><i style="background:${colour}"></i><span><b>${title}</b><small>${text}</small></span></label>`).join('') +
         `</div>` +
-        toggle('density', ICON_CELLS, 'Stellplatzdichte') +
+        (SHOW_DENSITY ? toggle('density', ICON_CELLS, 'Stellplatzdichte') +
         `<div class="submenu" data-for="density" hidden>` +
         `<div class="zoom-hint" data-hint="density" hidden><span>Die Stellplatzdichte ist eine Übersicht und nur bis Zoomstufe ${densityMaxZoom} zu sehen.</span>` +
         `<button type="button" data-action="zoom-to-density">Herauszoomen</button></div>` +
-        `<p class="explain">Stellplätze je privatem Pkw im Umkreis von 350 m: rot = knapp, grün = mehr Plätze als Autos. Nur im Pilotgebiet.</p></div>` +
+        `<p class="explain">Stellplätze je privatem Pkw im Umkreis von 350 m: rot = knapp, grün = mehr Plätze als Autos. Nur im Pilotgebiet.</p></div>` : '') +
         `<h2>Hintergrund</h2>` +
         `<select data-state="background" aria-label="Hintergrund">` +
         `<option value="muted">Karte hell</option>` +
         `<option value="srk">Karte detailliert</option>` +
-        `<option value="luftbild">Luftbild</option></select>` +
+        (style.sources.luftbild ? `<option value="luftbild">Luftbild</option>` : '') + `</select>` +
         `<details><summary>Legende</summary>` +
         `<div class="legend"><b>Farbe = Quelle der Angabe</b>` +
         `<span><i style="background:${colours.city}"></i>Stadt München</span>` +
@@ -513,8 +525,8 @@
         `<div class="legend"><b>Kreise und Flächen</b>` +
         `<span>${disc('osm', 'P')}Parkplatz</span><span>${disc('city', 'PH')}Parkhaus</span><span>${disc('parkraumwende', 'TG')}Tiefgarage</span><span>~N = geschätzt</span><span>k. A. = Zahl nicht bekannt</span><span><i class="disc small confirmed" style="background:${colours.city};--rim:${colours.osm}">PH</i>oranger Rand: OpenStreetMap nennt dieselbe Zahl (sie steht am OSM-Eintrag daneben)</span><span class="ring-key">${clusterRingSvg([['parkraumwende', 4], ['osm', 3], ['city', 2]], colours)}mehrere dicht beieinander: die Zahl zählt sie, der Ring zeigt die Anteile der Quellen. Klick oder Zoom teilt sie auf.</span>` +
         `<span>OSM-Kreise werden nah herangezoomt zur Fläche</span></div>` +
-        `<div class="legend"><b>Stellplatzdichte (Stellplätze je privatem Pkw, 350 m)</b>` +
-        Object.entries(bands).map(([b, c]) => `<span><i style="background:${c}"></i>${bandLabels[b] || b}</span>`).join('') + `</div>` +
+        (SHOW_DENSITY ? `<div class="legend"><b>Stellplatzdichte (Stellplätze je privatem Pkw, 350 m)</b>` +
+        Object.entries(bands).map(([b, c]) => `<span><i style="background:${c}"></i>${bandLabels[b] || b}</span>`).join('') + `</div>` : '') +
         `<div class="note">Parkstreifen: Zahl der Stadt (Parkseiten) wo vorhanden, sonst aus OSM abgeleitet. ` +
         `Zahlen an lila Garagen-Kreisen stammen aus der Liste von Parkraumwende.</div></details>`;
       document.getElementById('info').after(box);
@@ -554,7 +566,8 @@
       // The density cells have the opposite limit: an overview that ends where the kerb lines begin.
       const showZoomHint = () => {
         box.querySelector('[data-hint="lanes"]').hidden = !(state.lanes && maps[0].getZoom() < laneZoom);
-        box.querySelector('[data-hint="density"]').hidden = !(state.density && maps[0].getZoom() >= densityMaxZoom);
+        const densityHint = box.querySelector('[data-hint="density"]');   // absent while the feature is parked
+        if (densityHint) densityHint.hidden = !(state.density && maps[0].getZoom() >= densityMaxZoom);
       };
       maps[0].on('zoomend', showZoomHint);
       box.addEventListener('click', e => {
@@ -563,7 +576,8 @@
       });
       const apply = () => {
         box.querySelector('.submenu[data-for="lanes"]').hidden = !state.lanes;
-        box.querySelector('.submenu[data-for="density"]').hidden = !state.density;
+        const densityMenu = box.querySelector('.submenu[data-for="density"]');
+        if (densityMenu) densityMenu.hidden = !state.density;
         showZoomHint();
         const shown = parkingLaneGroup(state);
         for (const g of ['lanes', 'survey', 'lanes_osm']) setGroup(g, g === shown);
@@ -576,7 +590,7 @@
       for (const m of maps) m.once('load', apply);
       installParkingMapPopup(maps, style, KEY);
       installLocateButton(maps);
-      installZoomReadout(maps[0]);
+      if (!STATIC || params.has('dev')) installZoomReadout(maps[0]);   // development aid; on the published page only with ?dev
       for (const m of maps) m.once('load', () => { if (m.getSource('parkingmap_points')) installClusterRings(maps, colours); });
       box.addEventListener('change', e => {
         const key = e.target.dataset.state; if (!key) return;
@@ -591,8 +605,11 @@
       const style = labels ? raw : withoutLabels(raw);
       // tile paths served by this page's own server (the aerial-image relay) are written without a host
       for (const source of Object.values(style.sources)) {
-        if (source.tiles) source.tiles = source.tiles.map(u => u.startsWith('/') ? location.origin + u : u);
-        if (typeof source.data === 'string' && source.data.startsWith('/')) source.data = location.origin + source.data;
+        // "/path" means "next to this page", so the same style works at a server root and in a subfolder
+        // (GitHub Pages). Static ".pbf.gz" tiles go through the srkgz protocol, which unpacks them.
+        const beside = u => decodeURI(new URL(u.slice(1), location.href).href);
+        if (source.tiles) source.tiles = source.tiles.map(u => !u.startsWith('/') ? u : (u.endsWith('.pbf.gz') ? 'srkgz://' : '') + beside(u));
+        if (typeof source.data === 'string' && source.data.startsWith('/')) source.data = beside(source.data);
       }
       if (skip.length) {
         style.layers = style.layers.filter(l => !skipped(l.metadata?.['strassenraumkarte:qgis-effect']));
@@ -619,6 +636,7 @@
           document.getElementById('map').style.opacity = String(part.group);
         }
         return new maplibregl.Map({
+          minZoom: style.metadata?.['strassenraumkarte:static']?.min_zoom ?? 0,   // a static copy has no tiles below this
           container,
           style: styleFor(style, part),
           center: style.center ?? [13.4, 52.505], // Neukölln reference area unless the style says otherwise
